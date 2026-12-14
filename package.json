@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@crawlee/core": "^3.18.2",
+    "@crawlee/core": "^4.0.0",
     "@crawlee/playwright": "^3.18.2",
     "@crawlee/utils": "^3.18.2",
     "@guidepup/virtual-screen-reader": "^0.33.0",
