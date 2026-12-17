@@ -1,7 +1,7 @@
 
 # Targets.
 
-For multiple pages within one site, see [site discovery](site-discovery.md): opt-in sitemap and rendered-link crawling, bounded scope, trusted authentication hooks and native crawl statistics..
+For multiple pages within one site, see [site discovery](/guide/site-discovery): opt-in sitemap and rendered-link crawling, bounded scope, trusted authentication hooks and native crawl statistics..
 
 ## Auditing local workspace packages.
 

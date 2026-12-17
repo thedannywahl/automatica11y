@@ -214,9 +214,9 @@ button:focus-visible,
   max-width: 36rem;
 }
 
-.VPHero .actions a[href$="quick-start-cli"]::before,
-.VPHero .actions a[href$="quick-start-ci"]::before,
-.VPHero .actions a[href$="quick-start-ai"]::before {
+.VPHero .actions a[href$="getting-started/cli"]::before,
+.VPHero .actions a[href$="getting-started/ci"]::before,
+.VPHero .actions a[href$="getting-started/ai"]::before {
   content: "";
   display: inline-block;
   width: 1em;
@@ -226,15 +226,15 @@ button:focus-visible,
   background: currentColor;
 }
 
-.VPHero .actions a[href$="quick-start-cli"]::before {
+.VPHero .actions a[href$="getting-started/cli"]::before {
   mask: var(--instui-icon-terminal) center / contain no-repeat;
 }
 
-.VPHero .actions a[href$="quick-start-ci"]::before {
+.VPHero .actions a[href$="getting-started/ci"]::before {
   mask: var(--instui-icon-githubactions) center / contain no-repeat;
 }
 
-.VPHero .actions a[href$="quick-start-ai"]::before {
+.VPHero .actions a[href$="getting-started/ai"]::before {
   mask: var(--instui-icon-igniteai-logo) center / contain no-repeat;
 }
 

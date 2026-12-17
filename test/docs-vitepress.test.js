@@ -5,32 +5,45 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { main } from "../src/cli.js";
+import { serveStatic } from "../src/harness/static-serve.js";
 import { findBrowser } from "../src/env/browser.js";
 import { parseResults } from "../src/schema.js";
 import { makeIo, makeTree, reportPath } from "./helpers/fixtures.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "site");
+const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
+/** @param {string} route */
+const outFile = (route) => (route === "/" ? "index.html" : route.endsWith("/") ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`);
 const pageList = [
-  { source: "docs/index.md", out: "index.html", route: "/" },
-  { source: "docs/quick-start-cli.md", out: "quick-start-cli.html", route: "/quick-start-cli" },
-  { source: "docs/quick-start-ci.md", out: "quick-start-ci.html", route: "/quick-start-ci" },
-  { source: "docs/quick-start-ai.md", out: "quick-start-ai.html", route: "/quick-start-ai" },
-  { source: "docs/targets.md", out: "targets.html", route: "/targets" },
-  { source: "docs/site-discovery.md", out: "site-discovery.html", route: "/site-discovery" },
-  { source: "docs/checks.md", out: "checks.html", route: "/checks" },
-  { source: "docs/options.md", out: "options.html", route: "/options" },
-  { source: "docs/github-action.md", out: "github-action.html", route: "/github-action" },
-  { source: "docs/reports.md", out: "reports.html", route: "/reports" },
-  { source: "docs/writing-fixtures.md", out: "writing-fixtures.html", route: "/writing-fixtures" },
-  { source: "docs/agents.md", out: "agents.html", route: "/agents" },
-  { source: "skills/automatica11y-runner/SKILL.md", out: "agent-steps.html", route: "/agent-steps" },
-  { source: "docs/agent-setup.md", out: "agent-setup.html", route: "/agent-setup" },
-  { source: "docs/agent-targets.md", out: "agent-targets.html", route: "/agent-targets" },
-  { source: "docs/agent-site-discovery.md", out: "agent-site-discovery.html", route: "/agent-site-discovery" },
-  { source: "docs/agent-reporting.md", out: "agent-reporting.html", route: "/agent-reporting" },
-  { source: "docs/limits.md", out: "limits.html", route: "/limits" },
-];
+  { source: "docs/index.md", route: "/" },
+  { source: "docs/guide/getting-started/cli.md", route: "/guide/getting-started/cli" },
+  { source: "docs/guide/getting-started/ci.md", route: "/guide/getting-started/ci" },
+  { source: "docs/guide/getting-started/ai.md", route: "/guide/getting-started/ai" },
+  { source: "docs/guide/targets.md", route: "/guide/targets" },
+  { source: "docs/guide/site-discovery.md", route: "/guide/site-discovery" },
+  { source: "docs/guide/fixtures.md", route: "/guide/fixtures" },
+  { source: "docs/guide/github-action.md", route: "/guide/github-action" },
+  { source: "docs/guide/reports.md", route: "/guide/reports" },
+  { source: "docs/guide/agents.md", route: "/guide/agents" },
+  { source: "docs/guide/concepts/limits.md", route: "/guide/concepts/limits" },
+  { source: "docs/reference/cli.md", route: "/reference/cli" },
+  { source: "docs/reference/checks.md", route: "/reference/checks" },
+  { source: "skills/automatica11y-runner/SKILL.md", route: "/reference/agent-steps/" },
+  { source: "docs/reference/agent-steps/setup.md", route: "/reference/agent-steps/setup" },
+  { source: "docs/reference/agent-steps/targets.md", route: "/reference/agent-steps/targets" },
+  { source: "docs/reference/agent-steps/site-discovery.md", route: "/reference/agent-steps/site-discovery" },
+  { source: "docs/reference/agent-steps/reporting.md", route: "/reference/agent-steps/reporting" },
+  { source: "docs/reference/license.md", route: "/reference/license" },
+].map((page) => ({ ...page, out: outFile(page.route) }));
+
+/** @param {string} dir @returns {string[]} */
+function listFiles(dir, base = dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? listFiles(path, base) : [path.slice(base.length + 1)];
+  });
+}
 
 execFileSync(process.execPath, ["node_modules/vitepress/bin/vitepress.js", "build", "docs"], { cwd: root, stdio: "pipe" });
 writeFileSync(join(out, "CNAME"), "automatica11y.dev\n");
@@ -39,14 +52,15 @@ const { browser: available } = await findBrowser();
 const skip = available ? false : "No Chrome or Chromium found";
 
 test("all documentation sources build at clean VitePress routes", () => {
-  const sources = readdirSync(join(root, "docs"))
-    .filter((name) => name.endsWith(".md") && !["404.md", "agent-steps.md"].includes(name))
+  const docsRoot = join(root, "docs");
+  const sources = listFiles(docsRoot)
+    .filter((name) => name.endsWith(".md") && !name.startsWith("node_modules") && !["404.md", "reference/agent-steps/index.md"].includes(name))
     .map((name) => `docs/${name}`)
     .sort();
   assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/")).map((page) => page.source).sort(), sources);
   assert.deepEqual(
-    readdirSync(out).filter((name) => name.endsWith(".html")).sort(),
-    [...pageList.map((page) => page.out), "404.html"].sort(),
+    listFiles(out).filter((name) => name.endsWith(".html")).sort(),
+    [...pageList.map((page) => page.out), "404.html", ...Object.keys(redirects).map((route) => outFile(route))].sort(),
   );
   assert.ok(readdirSync(out).includes(".nojekyll"));
   const docsWorkflow = readFileSync(join(root, ".github/workflows/docs.yml"), "utf8");
@@ -67,10 +81,10 @@ test("all documentation sources build at clean VitePress routes", () => {
   }
   for (const page of pageList.slice(1)) assert.ok(html[page.out].includes(page.route), `${page.route} appears in documentation navigation`);
   assert.match(html["index.html"], /<title>automatica11y: Accessibility Testing and Comparison<\/title>/);
-  for (const anchor of ["quick-start-cli", "quick-start-ci", "quick-start-ai"]) {
-    assert.ok(html["index.html"].includes(`href="/${anchor}"`), `home action links to ${anchor}`);
-    assert.match(html[`${anchor}.html`], /<h1\b/, `${anchor} guide has a heading`);
-    assert.ok(readFileSync(join(root, "docs/.vitepress/theme/custom.css"), "utf8").includes(`[href$="${anchor}"]`), `${anchor} retains its hero icon selector`);
+  for (const anchor of ["cli", "ci", "ai"]) {
+    assert.ok(html["index.html"].includes(`href="/guide/getting-started/${anchor}"`), `home action links to ${anchor}`);
+    assert.match(html[`guide/getting-started/${anchor}.html`], /<h1\b/, `${anchor} guide has a heading`);
+    assert.ok(readFileSync(join(root, "docs/.vitepress/theme/custom.css"), "utf8").includes(`[href$="getting-started/${anchor}"]`), `${anchor} retains its hero icon selector`);
   }
   assert.ok(html["index.html"].includes('href="/llms.txt"'));
   assert.ok(html["index.html"].includes('class="brand-main">automatic</span>'));
@@ -126,31 +140,41 @@ test("internal links resolve to built clean routes and existing sections", () =>
         assert.ok(existsSync(join(out, route.slice(1))), `${href} is a built asset`);
         continue;
       }
-      const target = route === "/" ? "index.html" : `${route.slice(1)}.html`;
+      const target = outFile(route);
       assert.ok(html[target], `${page.route} links to built route ${route}`);
       if (hash) assert.ok(html[target].includes(`id="${hash}"`), `${page.route} links to existing anchor ${href}`);
     }
   }
 });
 
+test("old page URLs redirect to built routes and keep the visitor's anchor", () => {
+  for (const [from, to] of Object.entries(redirects)) {
+    assert.ok(html[outFile(to)], `${from} redirects to built route ${to}`);
+    const text = readFileSync(join(out, outFile(from)), "utf8");
+    assert.ok(text.includes(`<meta http-equiv="refresh" content="0; url=${to}">`), `${from} refreshes to ${to}`);
+    assert.ok(text.includes(`<link rel="canonical" href="https://automatica11y.dev${to}">`), `${from} names its canonical page`);
+    assert.ok(text.includes("location.hash"), `${from} keeps the anchor`);
+    assert.ok(text.includes(`<a href="${to}">`), `${from} has a visible link`);
+  }
+});
+
 test("skill pages stay synchronized with their canonical sources", () => {
   const steps = readFileSync(join(root, "skills/automatica11y-runner/SKILL.md"), "utf8");
   const sentence = /This skill turns a request into an `automatica11y` command, runs it, and writes a report from the results\./.exec(steps)[0];
-  assert.ok(html["agent-steps.html"].includes(sentence.replace(/`([^`]+)`/g, "<code>$1</code>")));
-  assert.doesNotMatch(html["agent-steps.html"], /compatibility: Needs Node/);
+  assert.ok(html["reference/agent-steps/index.html"].includes(sentence.replace(/`([^`]+)`/g, "<code>$1</code>")));
+  assert.doesNotMatch(html["reference/agent-steps/index.html"], /compatibility: Needs Node/);
   const fixtures = readFileSync(join(root, "skills/automatica11y-runner/references/fixtures.md"), "utf8");
   assert.ok(fixtures.startsWith("# Writing fixtures"));
-  assert.ok(html["writing-fixtures.html"].includes("<h1 id=\"writing-fixtures\""));
-  assert.ok(html["agent-steps.html"].includes('href="/writing-fixtures"'));
-  for (const [topic, page] of [["setup", "agent-setup"], ["targets", "agent-targets"], ["site", "agent-site-discovery"], ["reporting", "agent-reporting"]]) {
-    assert.equal(readFileSync(join(root, "docs", `${page}.md`), "utf8").trim(), `<!-- @include: ../skills/automatica11y-runner/references/${topic}.md -->`);
+  assert.ok(html["guide/fixtures.html"].includes("<h1 id=\"writing-fixtures\""));
+  for (const [topic, page] of [["setup", "setup"], ["targets", "targets"], ["site", "site-discovery"], ["reporting", "reporting"]]) {
+    assert.equal(readFileSync(join(root, "docs/reference/agent-steps", `${page}.md`), "utf8").trim(), `<!-- @include: ../../../skills/automatica11y-runner/references/${topic}.md -->`);
     const heading = /^# (.+)$/m.exec(readFileSync(join(root, `skills/automatica11y-runner/references/${topic}.md`), "utf8"))?.[1] ?? "";
-    assert.ok(html[`${page}.html`].includes(heading), `${page} shows ${topic}.md`);
+    assert.ok(html[`reference/agent-steps/${page}.html`].includes(heading), `${page} shows ${topic}.md`);
   }
 });
 
 test("scrollable tables have keyboard-focusable, uniquely labelled regions", () => {
-  const text = html["agent-steps.html"];
+  const text = html["reference/agent-steps/index.html"];
   const labels = [...text.matchAll(/<div class="scroll" role="region" tabindex="0" aria-label="([^"]+)"/g)].map((match) => match[1]);
   assert.ok(labels.length > 0);
   assert.equal(new Set(labels).size, labels.length);
@@ -160,8 +184,8 @@ test("scrollable tables have keyboard-focusable, uniquely labelled regions", () 
 test("code-group radios have contextually labelled groups without changing their controls", () => {
   /** @type {[string, string[]][]} */
   const cases = [
-    ["quick-start-cli.html", ["Invocation", "Global install", "`audit` command", "`compare` command", "`doctor` command"]],
-    ["quick-start-ci.html", ["`ci` command"]],
+    ["guide/getting-started/cli.html", ["Invocation", "Global install", "`audit` command", "`compare` command", "`doctor` command"]],
+    ["guide/getting-started/ci.html", ["`ci` command"]],
   ];
   for (const [page, headings] of cases) {
     const groups = [...html[page].matchAll(/<div class="vp-code-group"><div class="tabs" role="radiogroup" aria-label="([^"]+)">([\s\S]*?)<\/div><div class="blocks">/g)];
@@ -219,25 +243,30 @@ test("README preview and public domain remain correct", () => {
   assert.match(readFileSync(join(out, "404.html"), "utf8"), /<title>Page not found - automatica11y<\/title>/);
   const llms = readFileSync(join(out, "llms.txt"), "utf8");
   assert.match(llms, /^# .+/m);
-  for (const page of pageList.slice(1)) assert.ok(llms.includes(`${page.route}.md`));
+  for (const page of pageList.slice(1)) assert.ok(llms.includes(`${page.route.replace(/\/$/, "")}.md`));
   assert.ok(existsSync(join(out, "llms-full.txt")));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   assert.equal(pkg.homepage, "https://automatica11y.dev");
   assert.equal(pkg.devDependencies["@pantoken/vitepress"], "0.3.0");
-  for (const file of [join(root, "README.md"), join(root, "AGENTS.md"), join(root, "package.json"), join(root, "docs/.vitepress/config.ts"), ...readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => join(root, "docs", name))]) {
+  for (const file of [join(root, "README.md"), join(root, "AGENTS.md"), join(root, "package.json"), join(root, "docs/.vitepress/config.ts"), ...listFiles(join(root, "docs")).filter((name) => name.endsWith(".md") && !name.startsWith("node_modules")).map((name) => join(root, "docs", name))]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /github\.io/, `${file} has no old address`);
   }
 });
 
 test("the home, quick-start, and runner pages pass the tool's accessibility checks", { skip, timeout: 400_000 }, async () => {
-  for (const page of ["index.html", "quick-start-cli.html", "quick-start-ci.html", "quick-start-ai.html", "agent-steps.html"]) {
-    const cwd = makeTree();
-    const { io } = makeIo({ cwd, env: process.env });
-    const code = await main(["audit", join(out, page), "--tiers", "rules,conditions"], io);
-    assert.equal(code, 0);
-    const results = parseResults(JSON.parse(readFileSync(reportPath(cwd, "results.json"), "utf8")));
-    const tiers = results.targets[0].archetypes.page.configs[0].tiers;
-    for (const [engine, result] of Object.entries(tiers.rules.engines)) assert.deepEqual(result.violations.map((violation) => violation.ruleId), [], `${page}: ${engine} violations`);
-    assert.deepEqual(tiers.conditions.checks.filter((check) => check.result === "fail" || check.result === "error").map((check) => `${check.name}: ${check.detail}`), [], `${page}: conditions`);
+  const server = await serveStatic(out);
+  try {
+  for (const page of ["index.html", "guide/getting-started/cli.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
+      const cwd = makeTree();
+      const { io } = makeIo({ cwd, env: process.env });
+      const code = await main(["audit", `${server.origin}/${page}`, "--tiers", "rules,conditions"], io);
+      assert.equal(code, 0);
+      const results = parseResults(JSON.parse(readFileSync(reportPath(cwd, "results.json"), "utf8")));
+      const tiers = results.targets[0].archetypes.page.configs[0].tiers;
+      for (const [engine, result] of Object.entries(tiers.rules.engines)) assert.deepEqual(result.violations.map((violation) => violation.ruleId), [], `${page}: ${engine} violations`);
+      assert.deepEqual(tiers.conditions.checks.filter((check) => check.result === "fail" || check.result === "error").map((check) => `${check.name}: ${check.detail}`), [], `${page}: conditions`);
+    }
+  } finally {
+    await server.close();
   }
 });

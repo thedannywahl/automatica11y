@@ -1,8 +1,8 @@
-# AI {#quick-start-ai}
+# AI
 
 Automatica11y provides an evergreen bootstrap skill you can add to your agent of choice. Automatica11y cli bundles the latest version of the runner skill and its references, so every invocation is always compatible.
 
-<<< ../skills/automatica11y/SKILL.md{skill}
+<<< ../../../skills/automatica11y/SKILL.md{skill}
 
 Once the skill is installed in your agent you can prompt it with the same commands and flags that are available to the cli.
 
@@ -24,4 +24,4 @@ Automatica11y can compare two packages, even across different frameworks. It als
 
 The runner skill and references guide the Agent on how to write custom fixtures, how to interpret results, and how to turn the machine results (`report.json`) into a human-readable templated report.
 
-See [Using it with an AI agent](/agents) for additional details.
+See [Using it with an AI agent](/guide/agents) for additional details.

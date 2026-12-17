@@ -1,4 +1,4 @@
-# CI/CD {#quick-start-ci}
+# CI/CD
 
 Using `automatica11y` in your CI/CD pipeline can be done using the `ci` command, or by using the provided Github Action.
 
@@ -55,9 +55,9 @@ For the GitHub Action, pass one mapping per line with `local-packages`:
       @scope/interactions=./packages/interactions/dist
 ```
 
-Alternatively, set `localPackages` in `.automatica11y.yml` as in [Targets](/targets#auditing-local-workspace-packages).
+Alternatively, set `localPackages` in `.automatica11y.yml` as in [Targets](/guide/targets#auditing-local-workspace-packages).
 
-The CI command fails (non-zero exit code) on serious-or-higher axe violations, IBM Toolkit level 1 violations, and incomplete execution or coverage by default. All policies are configurable. See [Options](/options#exit-codes) for more details.
+The CI command fails (non-zero exit code) on serious-or-higher axe violations, IBM Toolkit level 1 violations, and incomplete execution or coverage by default. All policies are configurable. See [Options](/reference/cli#exit-codes) for more details.
 
 ## Github Action
 
@@ -69,4 +69,4 @@ For GitHub Actions on Ubuntu, use the reusable action, which installs the tool a
     targets: ./dist
 ```
 
-See [Github Action](/github-action) for more details.
+See [Github Action](/guide/github-action) for more details.

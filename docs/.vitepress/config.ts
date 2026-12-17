@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type MarkdownIt from "markdown-it";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
+import redirects from "./redirects.json" with { type: "json" };
 
 const hostname = "https://automatica11y.dev";
 const description = "Test and compare the accessibility of web pages, Storybook builds, and npm component libraries.";
@@ -60,6 +62,25 @@ function installAccessibleMarkdown(md: MarkdownIt) {
     if (!html.includes('<div class="tabs">')) throw new Error("VitePress code-group tabs markup has changed");
     return html.replace('<div class="tabs">', `<div class="tabs" role="radiogroup" aria-label="${label}">`);
   };
+}
+
+function redirectPage(target: string) {
+  const escaped = target.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved - automatica11y</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${hostname}${escaped}">
+<meta http-equiv="refresh" content="0; url=${escaped}">
+<script>location.replace(${JSON.stringify(target)} + location.hash);</script>
+</head>
+<body>
+<p>This page moved to <a href="${escaped}">${hostname}${escaped}</a>.</p>
+</body>
+</html>
+`;
 }
 
 export default defineConfig({
@@ -161,39 +182,54 @@ export default defineConfig({
   buildEnd(siteConfig) {
     mkdirSync(siteConfig.outDir, { recursive: true });
     writeFileSync(resolve(siteConfig.outDir, ".nojekyll"), "");
+    for (const [from, to] of Object.entries(redirects)) {
+      const file = resolve(siteConfig.outDir, `${from.slice(1)}.html`);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, redirectPage(to));
+    }
   },
   themeConfig: {
     search: { provider: "local" },
     siteTitle: '<span class="brand-mark" aria-hidden="true"></span><span class="brand-main">automatic</span><span class="brand-accent">a11y</span>',
     nav: [
-      { text: "Guide", link: "/quick-start-cli" },
-      { text: "Options", link: "/options" },
-      { text: "Reports", link: "/reports" },
+      { text: "Guide", link: "/guide/getting-started/cli", activeMatch: "/guide/" },
+      { text: "Reference", link: "/reference/cli", activeMatch: "/reference/" },
     ],
-    sidebar: [
-      { text: "Guide", items: [
-        { text: "Quick Start", items: [
-          { text: "CLI", link: "/quick-start-cli" },
-          { text: "CI/CD", link: "/quick-start-ci" },
-          { text: "AI", link: "/quick-start-ai" },
+    sidebar: {
+      "/guide/": [
+        { text: "Concepts", items: [
+          { text: "Limits", link: "/guide/concepts/limits" },
         ] },
-        { text: "Targets", link: "/targets" },
-        { text: "Site discovery", link: "/site-discovery" },
-        { text: "What it checks", link: "/checks" },
-        { text: "Options and exit codes", link: "/options" },
-        { text: "GitHub Action", link: "/github-action" },
-        { text: "Reading a report", link: "/reports" },
-        { text: "Writing fixtures", link: "/writing-fixtures" },
-        { text: "Using it with an AI agent", link: "/agents" },
-        { text: "The agent steps", link: "/agent-steps", items: [
-          { text: "Fixing the setup", link: "/agent-setup" },
-          { text: "Writing targets", link: "/agent-targets" },
-          { text: "Discovering a site", link: "/agent-site-discovery" },
-          { text: "Writing the report", link: "/agent-reporting" },
+        { text: "Get started", items: [
+          { text: "From the command line", link: "/guide/getting-started/cli" },
+          { text: "In CI/CD", link: "/guide/getting-started/ci" },
+          { text: "With an AI agent", link: "/guide/getting-started/ai" },
         ] },
-        { text: "Limits", link: "/limits" },
-      ] },
-    ],
+        { text: "Run an audit", items: [
+          { text: "Choose targets", link: "/guide/targets" },
+          { text: "Discover a site", link: "/guide/site-discovery" },
+          { text: "Write fixtures", link: "/guide/fixtures" },
+          { text: "Use the GitHub Action", link: "/guide/github-action" },
+          { text: "Agent setup details", link: "/guide/agents" },
+        ] },
+        { text: "Read the results", items: [
+          { text: "Read a report", link: "/guide/reports" },
+        ] },
+      ],
+      "/reference/": [
+        { text: "Reference", items: [
+          { text: "Commands and options", link: "/reference/cli" },
+          { text: "What it checks", link: "/reference/checks" },
+          { text: "Agent steps", link: "/reference/agent-steps/", items: [
+            { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
+            { text: "Writing targets", link: "/reference/agent-steps/targets" },
+            { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
+            { text: "Writing the report", link: "/reference/agent-steps/reporting" },
+          ] },
+          { text: "License and attribution", link: "/reference/license" },
+        ] },
+      ],
+    },
     footer: {
       message: "Released under the MIT License",
       copyright: `automatica11y. Source on <a href="${repo}">GitHub</a>; install from <a href="https://www.npmjs.com/package/automatica11y">npm</a>.`,

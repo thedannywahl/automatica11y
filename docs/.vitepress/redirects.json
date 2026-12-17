@@ -1,0 +1,19 @@
+{
+  "/quick-start-cli": "/guide/getting-started/cli",
+  "/quick-start-ci": "/guide/getting-started/ci",
+  "/quick-start-ai": "/guide/getting-started/ai",
+  "/targets": "/guide/targets",
+  "/site-discovery": "/guide/site-discovery",
+  "/writing-fixtures": "/guide/fixtures",
+  "/reports": "/guide/reports",
+  "/github-action": "/guide/github-action",
+  "/agents": "/guide/agents",
+  "/limits": "/guide/concepts/limits",
+  "/options": "/reference/cli",
+  "/checks": "/reference/checks",
+  "/agent-steps": "/reference/agent-steps/",
+  "/agent-setup": "/reference/agent-steps/setup",
+  "/agent-targets": "/reference/agent-steps/targets",
+  "/agent-site-discovery": "/reference/agent-steps/site-discovery",
+  "/agent-reporting": "/reference/agent-steps/reporting"
+}

@@ -1,6 +1,6 @@
 # Options and exit codes
 
-Site-discovery options (`--crawl`, repeatable `--sitemap`, `--max-pages`, `--max-depth`, `--crawl-delay`, `--discovery-scope`, `--ignore-robots`, and `--crawler-config`) are described with their defaults in [Auditing a site](site-discovery.md).
+Site-discovery options (`--crawl`, repeatable `--sitemap`, `--max-pages`, `--max-depth`, `--crawl-delay`, `--discovery-scope`, `--ignore-robots`, and `--crawler-config`) are described with their defaults in [Auditing a site](/guide/site-discovery).
 
 ## Options
 
@@ -14,7 +14,7 @@ Site-discovery options (`--crawl`, repeatable `--sitemap`, `--max-pages`, `--max
 | `--screenshots` / `--no-screenshots` | off | Save annotated full-page screenshots for rule violations and link them from the report. YAML: `options.screenshots`. |
 | `--allow-old-browser` | off | Explicitly use an outdated Chrome or Chromium. Records a warning in `results.json` and the report header. Launch and engine self-tests must still succeed. |
 | `--archetypes a,b` | all | Limit npm and Storybook targets to these archetypes. |
-| `--lib-a11y on,off` | both | For libraries with opt-in accessibility features. See [Writing fixtures](writing-fixtures.md). |
+| `--lib-a11y on,off` | both | For libraries with opt-in accessibility features. See [Writing fixtures](/guide/fixtures). |
 | `--mapping <file>` | none | A mapping file for npm targets. |
 | `--local-package <name=path>` | none | Use a local package directory or `.tgz` for a named npm package. Repeat for companions; unmapped packages still resolve from npm. |
 - `plan.json` records what ran, the resolved tool and package versions, and local package source paths.
@@ -42,7 +42,7 @@ Run `automatica11y run --plan <plan.json>` to repeat a saved plan. It warns if t
 - With `--screenshots`, `report.md` links to annotated PNGs beside the relevant findings, and `results.json` records their paths relative to the output directory.
 - `results.json` holds everything, including element selectors and announcement logs.
 - `plan.json` records what ran and the resolved tool and package versions.
-- `mapping.json` appears for npm targets. See [Writing fixtures](writing-fixtures.md).
+- `mapping.json` appears for npm targets. See [Writing fixtures](/guide/fixtures).
 
 ## Exit codes
 
