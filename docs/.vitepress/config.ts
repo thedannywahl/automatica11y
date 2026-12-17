@@ -85,7 +85,10 @@ function redirectPage(target: string) {
 
 const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
 
-const guideGroups: DefaultTheme.SidebarItem[] = [
+// Setting `collapsed` makes a group collapsible. Groups start open so the whole section is visible.
+const open = (groups: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] => groups.map((group) => ({ ...group, collapsed: false }));
+
+const guideGroups: DefaultTheme.SidebarItem[] = open([
   { text: "Concepts", items: [
     { text: "How it works", link: "/guide/concepts/how-it-works" },
     { text: "What a result means", link: "/guide/concepts/results" },
@@ -110,9 +113,9 @@ const guideGroups: DefaultTheme.SidebarItem[] = [
     { text: "Fixture examples", link: "/guide/fixture-examples" },
     { text: "Fixture options", link: "/guide/fixture-options" },
   ] },
-];
+]);
 
-const referenceGroups: DefaultTheme.SidebarItem[] = [
+const referenceGroups: DefaultTheme.SidebarItem[] = open([
   { text: "The tool", items: [
     { text: "Commands and options", link: "/reference/cli" },
     { text: "Configuration file", link: "/reference/configuration" },
@@ -128,7 +131,7 @@ const referenceGroups: DefaultTheme.SidebarItem[] = [
     { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
     { text: "Writing the report", link: "/reference/agent-steps/reporting" },
   ] },
-];
+]);
 
 // llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
 // would otherwise list only its children.
