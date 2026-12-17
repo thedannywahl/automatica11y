@@ -57,81 +57,12 @@ The attributes have to reach the DOM. If a component drops unknown props, use th
 
 ## Examples
 
-A React fixture. JSX works without importing React, and the tool installs the library for you.
-
-```jsx
-import * as Dialog from "@radix-ui/react-dialog";
-
-export default function Fixture() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger data-a11y-trigger>Open dialog</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay />
-        <Dialog.Content data-a11y-root>
-          <Dialog.Title>Edit profile</Dialog.Title>
-          <Dialog.Description>Update your details.</Dialog.Description>
-          <Dialog.Close>Close</Dialog.Close>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
-```
-
-A web component fixture. The tool imports the package first, so its elements are defined before `mount` runs. The attributes can sit on a host element, a slotted child, or an element inside an **open** shadow root. A **closed** shadow root hides its content from every tool, so the report lists it as not testable.
-
-```js
-export default function mount(container) {
-  container.innerHTML = `
-    <my-dialog>
-      <button slot="trigger" data-a11y-trigger type="button">Open</button>
-      <div slot="content" data-a11y-root role="dialog" aria-label="Details">...</div>
-    </my-dialog>`;
-}
-```
-
-### Framework notes
-
-- **Vue 3.** The default export is a component. Don't import `h` or `Fragment`, because the tool supplies them and an import fails the bundle. Export `setup(app)` if the library needs a plugin or a theme.
-- **Angular 22+.** Use a plain `.js` file and call the decorator as a function, for example `Component({ ... })(Fixture)`. Export `providers` as an array when the library needs application providers. A `.ts` fixture works too, but get services with `inject()` and not constructor parameters. Angular libraries split their parts across sub-paths, so audit them with a sub-path target such as `npm:@angular/material/menu`.
-- **Svelte 5+.** Use runes for state. Some libraries give you builders and not components, and the tool generates nothing for those, so write the fixture from the documentation. A library that imports SvelteKit-only modules (`$app/...`) can't run.
-- **Plain HTML.** List what loads as sub-paths in the target: `npm:pkg/base.css,pkg/components.css,other/behavior.iife.js`. Stylesheets load first, then the markup, then the scripts, so a script that wires up elements at start finds them.
-
-## Library accessibility options
-
-Some libraries ship accessibility features you have to switch on. Declare it in the mapping file next to `fixture`, for example `{ "charts": { "chart": { "libA11y": true } } }`. The fixture then receives a `libA11y` value of `true` or `false`: a prop in React, a second argument in web components (`mount(container, { libA11y })`), or `let { libA11y } = $props()` in Svelte. `--lib-a11y on,off` runs the fixture both ways and labels each result.
-
-## Companion packages
-
-If a library needs another package beside it, such as a token stylesheet, name it under `install` in the mapping file. The tool installs it next to the library with install scripts off, and the fixture can import it.
-
-```json
-{
-  "lib": {
-    "live-region": { "fixture": "fixtures/lib/live-region.js", "install": ["@scope/tokens"] }
-  }
-}
-```
-
-List only what the library's documentation asks you to load. Each entry is a package name with an optional version. Flags, paths, and URLs are refused.
-
-## How states are reached
-
-For a dialog, menu, tooltip, or combobox, the tool tests the closed state, activates the trigger, and tests the open state. For an accordion it tests collapsed, then expanded. It activates the trigger by clicking it, except for a tooltip, which it focuses, so a tooltip has to open on focus and not only on pointer hover.
-
-After activation, the element with `data-a11y-root` must be attached to the document and not hidden. The tool also counts the surface as open if the trigger has `aria-expanded="true"`. If neither holds, the open state is reported as failed, with the reason.
-
-### Live regions
-
-The `live-region` archetype covers any message that appears, changes, or goes away without moving focus, such as alerts, status messages, and toasts.
-
-- Put `data-a11y-trigger` on the control that makes the message appear, such as a Save button. A message that's on the page from the start has nothing to announce, so the report shows a gap and asks for a trigger.
-- Put `data-a11y-root` on the message: the element with the role, or the element whose text changes. It can already be in the page and empty, or the trigger can insert it.
-- If the message has a dismiss control, put it inside the root.
+See [Fixture examples](/guide/fixture-examples) for a React fixture, a web component fixture, and notes for Vue 3, Angular, Svelte, and plain HTML.
 
 ## Check your fixture
 
 Run the audit and look at the **Archetypes** table. `ran` means it worked. A `gap` row says what went wrong, such as a missing `data-a11y-trigger` or a fixture that didn't bundle. Fix the file and run again.
 
 Fixtures are code that the tool bundles and runs in a browser on your machine. Package installs run with scripts turned off.
+
+For library accessibility options, companion packages, how open states are reached, and live regions, see [Fixture options](/guide/fixture-options).

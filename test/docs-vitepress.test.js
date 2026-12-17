@@ -27,6 +27,8 @@ const pageList = [
   { source: "docs/guide/targets.md", route: "/guide/targets" },
   { source: "docs/guide/site-discovery.md", route: "/guide/site-discovery" },
   { source: "docs/guide/fixtures.md", route: "/guide/fixtures" },
+  { source: "docs/guide/fixture-examples.md", route: "/guide/fixture-examples" },
+  { source: "docs/guide/fixture-options.md", route: "/guide/fixture-options" },
   { source: "docs/guide/github-action.md", route: "/guide/github-action" },
   { source: "docs/guide/reports.md", route: "/guide/reports" },
   { source: "docs/guide/agents.md", route: "/guide/agents" },
