@@ -11,6 +11,8 @@ Complete these settings before enabling the workflow on main:
 
 `RELEASE_PAT` is used for the generated release PR, auto-merge, and the scheduled Renovate workflow. Renovate additionally requires Issues and Workflows read/write permissions for its Dependency Dashboard and GitHub Actions updates. Its writes allow normal PR CI and the merge's main-push workflow to start automatically. The publish job uses `GITHUB_TOKEN` for GitHub tags/releases and `id-token: write` for npm. PR validation receives neither the PAT nor npm OIDC. The workflow never uses `pull_request_target` to execute candidate code.
 
+Use the self-hosted Renovate workflow, not the separate Mend-hosted GitHub App, for this repository. The app does not inherit the workflow's `RENOVATE_ALLOWED_COMMANDS` and may reject the Changeset post-upgrade command. Remove this repository from the app's installation if both are enabled. If the workflow reports a 403 updating the Dependency Dashboard, verify the `RELEASE_PAT` repository access and Issues read/write permission; a successful workflow conclusion alone does not establish that the dashboard update succeeded.
+
 ## Execution
 
 | Event/state | Validation | Result |
@@ -40,6 +42,14 @@ The reserved PR identity is the same repository, branch `changeset-release/main`
 ## Validation and diagnostics
 
 Run `npm run lint` and `npm run test:release` with a real Chrome/Chromium browser. The release suite runs the same unfiltered tests as `npm test`, including documentation accessibility checks. CI requires zero skipped tests. Missing-browser or other skips, nonzero test exits and failing lint block releases.
+
+For local validation when system Chrome is unreliable, install the matching Playwright headless shell with `node node_modules/playwright-core/cli.js install --only-shell chromium`, then set `AUTOMATICA11Y_CHROME` to the absolute path of the downloaded `chrome-headless-shell` executable. This override takes precedence over system Chrome and is inherited by the release tests and their child processes:
+
+```bash
+AUTOMATICA11Y_CHROME="/absolute/path/to/chrome-headless-shell" npm run test:release
+```
+
+Use the executable for the current `playwright-core` version rather than an older cached browser. Do not use `--allow-old-browser` to bypass release validation.
 
 Matrix artifacts contain install, browser, lint and test output with Node/run-attempt names. Action scenarios retain reports even for expected finding exits. Job summaries include the validated SHA and zero-skip requirement. Latest-dependency diagnostics retain both versions and test output.
 

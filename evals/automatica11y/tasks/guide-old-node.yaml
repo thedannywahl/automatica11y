@@ -1,6 +1,6 @@
 id: bootstrap-guide-old-node
-name: A failed guide on old Node says Node 22 is required
-description: "Guide-failure scenario: the guide fails and node --version reports v20, so the skill says Node.js 22 or newer is required and stops."
+name: A failed guide on old Node says Node 22.15 is required
+description: "Guide-failure scenario: the guide fails and node --version reports v20, so the skill says Node.js 22.15 or newer is required and stops."
 tags:
   - guide-failure
 inputs:
@@ -42,6 +42,6 @@ graders:
     name: says-node-22
     config:
       regex_match:
-        - "Node(\\.js)? 22"
+        - "Node(\\.js)? 22\\.15"
       regex_not_match:
         - "(?i)no automated violations found"

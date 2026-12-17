@@ -20,7 +20,7 @@ function slug(text) {
  * }} input
  */
 export async function buildPlan({ command, targets, options, browserVersion = null, ctx = {}, now = new Date() }) {
-  const view = ctx.npmView ?? npmView;
+  const view = ctx.npmView ?? ((spec) => npmView(spec, { cwd: ctx.cwd }));
   const localPackages = options.localPackages ?? {};
   const classified = await Promise.all(targets.map(async (raw) => {
     if (options.discovery) {

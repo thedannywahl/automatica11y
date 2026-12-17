@@ -37,7 +37,8 @@ export function minChromeMajor() {
  */
 export function installBrowser() {
   return new Promise((resolve) => {
-    execFile(process.execPath, [join(playwrightDir(), "cli.js"), "install", "--only-shell", "chromium"], { timeout: 600000 }, (error, stdout, stderr) => {
+    const args = [...("deno" in process.versions ? ["run", "-A"] : []), join(playwrightDir(), "cli.js"), "install", "--only-shell", "chromium"];
+    execFile(process.execPath, args, { timeout: 600000 }, (error, stdout, stderr) => {
       resolve({ ok: !error, output: `${stdout}${stderr}`.trim() || (error?.message ?? "") });
     });
   });

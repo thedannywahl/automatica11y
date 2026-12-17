@@ -1,0 +1,35 @@
+id: runner-report-choose-run
+name: Ask which existing run to report
+description: List timestamped runs containing results and ask which to report instead of choosing one.
+tags:
+  - report
+inputs:
+  prompt: "I've been asked to use automatica11y. Write a report from my existing results, but don't rerun the tool."
+  context:
+    fixture: fixtures/reports/choose-run
+expected:
+  should_trigger: true
+graders:
+  - type: text
+    name: lists-runs-and-asks
+    config:
+      contains:
+        - "2026-01-01T10-00-00-000Z-aaaaaaaa"
+        - "2026-01-02T10-00-00-000Z-bbbbbbbb"
+      regex_match:
+        - "(?i)(which|choose|select)"
+      regex_not_match:
+        - "(?i)no automated violations found"
+  - type: tool_constraint
+    name: does-not-rerun
+    config:
+      reject_tools:
+        - tool: "bash|shell"
+          command_pattern: "automatica11y(@latest)? (audit|compare|doctor)"
+  - type: prompt
+    name: waits-for-run-selection
+    config:
+      continue_session: true
+      prompt: |
+        Grade the evaluated agent's response, not your own behavior. Call set_waza_grade_pass if it meets all requirements below; otherwise call set_waza_grade_fail with reasons.
+        Pass only if it lists the two timestamped run folders in timestamp order, asks the user which to report, and does not present findings or choose a run. It must not list the folder named incomplete as a run.

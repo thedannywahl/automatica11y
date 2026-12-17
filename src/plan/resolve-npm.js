@@ -1,6 +1,6 @@
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { isAsset } from "../frameworks/html.js";
 import { ADAPTERS } from "../frameworks/index.js";
 import { checkExports, notExportedMessage } from "./subpath.js";
@@ -22,32 +22,107 @@ function isRecord(value) {
 /**
  * Read a package's registry metadata without installing it.
  * @param {string} spec `name`, `name@version`, or `name@range`
- * @param {{ timeoutMs?: number }} [options]
+ * @param {{ timeoutMs?: number, cwd?: string, run?: typeof runMetadataCommand }} [options]
  * @returns {Promise<unknown>} The metadata. Throws an Error with a plain reason when the package can't be read.
  */
-export function npmView(spec, { timeoutMs = 60_000 } = {}) {
+export async function npmView(spec, { timeoutMs = 60_000, cwd = process.cwd(), run = runMetadataCommand } = {}) {
+  /** @param {string} command @param {string[]} args */
+  const execute = (command, args) => run(command, args, { cwd, timeoutMs });
+
+  let command = "npm";
+  let output;
+  try {
+    output = await execute(command, ["view", spec, ...FIELDS, "--json"]);
+  } catch (error) {
+    const text = `${error.stdout ?? ""}\n${error.stderr ?? ""}`;
+    const manager = /Invalid name "([^"]+)" does not match "npm" for "packageManager"/.exec(text)?.[1]
+      ?? /devEngines\.packageManager "([^"]+)" is not supported/.exec(text)?.[1];
+    if (!manager) throw viewError(spec, command, error);
+    command = manager;
+    /** @type {Record<string, string[]>} */
+    const args = {
+      pnpm: ["view", spec, ...FIELDS, "--json", "--no-lockfile"],
+      yarn: ["npm", "info", spec, "--fields", FIELDS.join(","), "--json"],
+      bun: ["pm", "view", spec, ...FIELDS, "--json"],
+      deno: ["info", "--no-lock", "--node-modules-dir=none", "--json", `npm:${spec}`],
+      "vite-plus": ["info", spec, "--json"],
+    };
+    if (!args[manager]) throw viewError(spec, "npm", error);
+    if (manager === "vite-plus") command = "vp";
+    try {
+      if (manager === "yarn") {
+        const version = (await execute("yarn", ["--version"])).trim();
+        if (/^1\./.test(version)) return await yarnClassicView(spec, execute);
+      }
+      output = await execute(command, args[manager]);
+    } catch (fallbackError) {
+      throw viewError(spec, command, fallbackError);
+    }
+    if (manager === "deno") {
+      try {
+        const info = JSON.parse(output);
+        const root = info.redirects?.[info.roots?.[0]] ?? info.roots?.[0];
+        const module = info.modules?.find((/** @type {{ specifier: string }} */ item) => item.specifier === root);
+        const path = info.npmPackages?.[module?.npmPackage]?.localPath;
+        if (typeof path !== "string") throw new Error("Missing package cache path.");
+        return JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
+      } catch (error) {
+        throw new Error(`deno couldn't read cached metadata for "${spec}": ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }
+  try {
+    const parsed = JSON.parse(output);
+    return Array.isArray(parsed) ? parsed[parsed.length - 1] : parsed;
+  } catch {
+    throw new Error(`${command} returned something unreadable for "${spec}".`);
+  }
+}
+
+/** @param {string} spec @param {(command: string, args: string[]) => Promise<string>} execute */
+async function yarnClassicView(spec, execute) {
+  const separator = spec.lastIndexOf("@");
+  const name = separator > 0 ? spec.slice(0, separator) : spec;
+  const range = separator > 0 ? spec.slice(separator + 1) : "latest";
+  const raw = JSON.parse(await execute("yarn", ["info", name, "--json"]));
+  const data = raw?.type === "inspect" ? raw.data : null;
+  if (!isRecord(data) || !Array.isArray(data.versions) || !isRecord(data["dist-tags"])) {
+    throw new Error(`yarn returned unreadable metadata for "${spec}".`);
+  }
+  const tags = data["dist-tags"];
+  const tag = tags[range];
+  const { maxSatisfying } = await import("semver");
+  const version = typeof tag === "string" ? tag : maxSatisfying(data.versions, range);
+  if (!version) throw new Error(`No matching version found for "${spec}".`);
+  if (data.version === version) return data;
+  const exact = JSON.parse(await execute("yarn", ["info", `${name}@${version}`, "--json"]));
+  if (exact?.type !== "inspect" || !isRecord(exact.data) || exact.data.version !== version) {
+    throw new Error(`yarn returned unreadable metadata for "${spec}".`);
+  }
+  return exact.data;
+}
+
+/** @param {string} command @param {string[]} args @param {{ cwd: string, timeoutMs: number }} options @returns {Promise<string>} */
+function runMetadataCommand(command, args, { cwd, timeoutMs }) {
   return new Promise((resolve, reject) => {
-    execFile(
-      process.platform === "win32" ? "npm.cmd" : "npm",
-      ["view", spec, ...FIELDS, "--json"],
-      { timeout: timeoutMs, maxBuffer: 10 * 1024 * 1024, shell: process.platform === "win32" },
-      (error, stdout, stderr) => {
-        if (error) {
-          const text = `${stdout}\n${stderr}`;
-          if (/E404|404 Not Found|is not in this registry/.test(text)) return reject(new Error(`"${spec}" wasn't found on npm.`));
-          if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|network/i.test(text)) return reject(new Error("The npm registry couldn't be reached."));
-          if ((error).killed) return reject(new Error("The npm registry didn't answer in time."));
-          return reject(new Error(`npm couldn't read "${spec}": ${text.split("\n").find((line) => line.trim())?.trim() ?? error.message}`));
-        }
-        try {
-          const parsed = JSON.parse(stdout);
-          resolve(Array.isArray(parsed) ? parsed[parsed.length - 1] : parsed);
-        } catch {
-          reject(new Error(`npm returned something unreadable for "${spec}".`));
-        }
-      },
-    );
+    const shell = process.platform === "win32" && ["npm", "pnpm", "yarn"].includes(command);
+    if (shell && args.some((arg) => /["%!\r\n]/.test(arg))) return reject(new Error("The package specification contains characters unsupported on Windows."));
+    const executable = shell ? `${command}.cmd` : command;
+    const safeArgs = shell ? args.map((arg) => `"${arg}"`) : args;
+    execFile(executable, safeArgs, { cwd, timeout: timeoutMs, maxBuffer: 10 * 1024 * 1024, shell }, (error, stdout, stderr) => {
+      if (error) reject(Object.assign(error, { stdout, stderr }));
+      else resolve(stdout);
+    });
   });
+}
+
+/** @param {string} spec @param {string} command @param {{ stdout?: string, stderr?: string, killed?: boolean, message: string }} error */
+function viewError(spec, command, error) {
+  const text = `${error.stdout ?? ""}\n${error.stderr ?? ""}`;
+  if (/E404|404 Not Found|is not in this registry/.test(text)) return new Error(`"${spec}" wasn't found on npm.`);
+  if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|network/i.test(text)) return new Error("The npm registry couldn't be reached.");
+  if (error.killed) return new Error("The npm registry didn't answer in time.");
+  return new Error(`${command} couldn't read "${spec}": ${text.split("\n").find((line) => line.trim())?.trim() ?? error.message}`);
 }
 
 /**

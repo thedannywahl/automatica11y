@@ -264,7 +264,7 @@ test("combined discovery allows an external login without forwarding site header
       response.setHeader("content-type", "application/xml");
       const base = `http://${request.headers.host}`;
       if (request.url === "/index.xml") response.end(`<sitemapindex><sitemap><loc>${base}/pages.xml.gz</loc></sitemap><sitemap><loc>${base}/index.xml</loc></sitemap><sitemap><loc>${base}/broken.xml</loc></sitemap></sitemapindex>`);
-      else if (request.url === "/pages.xml.gz") response.end(gzipSync(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/page?a=1&amp;b=2</loc></url></urlset>`));
+      else if (request.url === "/pages.xml.gz") response.end(gzipSync(`<sm:urlset xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><sm:url><sm:loc>${base}/page?a=1&amp;b=2</sm:loc><image:loc>${base}/image</image:loc></sm:url></sm:urlset>`));
       else { response.writeHead(503); response.end("Unavailable"); }
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));

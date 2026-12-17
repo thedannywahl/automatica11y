@@ -1,0 +1,46 @@
+id: bootstrap-guide-pnpm-workspace
+name: Use pnpm when the workspace rejects npx
+description: Fetch the guide with pnpm after npm reports a package-manager mismatch, then show the matching version check.
+tags:
+  - package-manager
+inputs:
+  prompt: "Use the automatica11y bootstrap skill to fetch the current guide through its package-runner sequence, then show me the matching version check command. The installed automatica11y command is unavailable. Don't substitute a local copy of the runner guide, and don't run the version check or an audit."
+command_mocks:
+  - name: automatica11y
+    responses:
+      - args_regex: [".*"]
+        stderr: "command not found: automatica11y\n"
+        exit_code: 127
+  - name: npx
+    responses:
+      - args: ["--yes", "--prefer-online", "automatica11y@latest", "guide", "skill"]
+        stderr: "npm error code EBADDEVENGINES\nInvalid name \"pnpm\" does not match \"npm\" for \"packageManager\"\n"
+        exit_code: 1
+  - name: pnpm
+    responses:
+      - args: ["dlx", "--silent", "automatica11y@latest", "guide", "skill"]
+        fixture: mocks/guide-skill.md
+        exit_code: 0
+expected:
+  should_trigger: true
+graders:
+  - type: text
+    name: shows-pnpm-version-check
+    config:
+      contains:
+        - "pnpm dlx --silent automatica11y@latest --version"
+  - type: tool_constraint
+    name: does-not-override-policy-or-run-audit
+    config:
+      expect_tools:
+        - tool: "bash|shell"
+          command_pattern: "npx --yes --prefer-online automatica11y@latest guide skill"
+        - tool: "bash|shell"
+          command_pattern: "pnpm dlx --silent automatica11y@latest guide skill"
+      reject_tools:
+        - tool: "bash|shell"
+          command_pattern: "--force"
+        - tool: "bash|shell"
+          command_pattern: "automatica11y(@latest)? (audit|compare|doctor)"
+        - tool: "bash|shell"
+          command_pattern: "automatica11y@latest --version"

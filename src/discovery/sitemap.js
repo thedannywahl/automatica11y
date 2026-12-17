@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import { inScope } from "./context.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const SITEMAP_NAMESPACES = new Set(["", "http://www.sitemaps.org/schemas/sitemap/0.9", "https://www.sitemaps.org/schemas/sitemap/0.9", "http://www.google.com/schemas/sitemap/0.9", "http://www.google.com/schemas/sitemap/0.84"]);
 
 /**
  * Fetch only approved sitemap documents. Browser cookies are scoped by Playwright;
@@ -46,12 +47,12 @@ export async function fetchSitemap(input, { root, headers, fetch = globalThis.fe
 }
 
 /**
- * Reuse Crawlee's parser but keep authenticated fetching and explicit errors here.
+ * Parse approved sitemap documents without allowing the parser to fetch nested URLs.
  * @param {string[]} sources
  * @param {{ root: string, headers: (url: string) => Promise<Record<string, string>>, add: (url: string) => Promise<void>, event: (url: string, reason: string) => void, gap: (reason: string) => void }} options
  */
 export async function loadSitemaps(sources, { root, headers, add, event, gap }) {
-  const { parseSitemap } = await import("@crawlee/utils");
+  const { default: sax } = await import("sax");
   const pending = sources.map((url) => ({ url, depth: 0 }));
   const seen = new Set();
   const deadline = Date.now() + 120_000;
@@ -66,7 +67,36 @@ export async function loadSitemaps(sources, { root, headers, add, event, gap }) 
     seen.add(source.url);
     try {
       const xml = await fetchSitemap(source.url, { root, headers });
-      for await (const item of parseSitemap([{ type: "raw", content: xml }], undefined, { emitNestedSitemaps: true, maxDepth: 0 })) {
+      const parser = sax.parser(true, { xmlns: true });
+      parser.onerror = (error) => { throw error; };
+      /** @type {Array<{ loc: string, nested: boolean }>} */
+      const items = [];
+      /** @type {Array<{ local: string, sitemap: boolean }>} */
+      const path = [];
+      let nested = false;
+      let location = "";
+      parser.onopentag = (tag) => {
+        if (!("local" in tag)) throw new Error("Sitemap parser did not provide XML namespaces.");
+        path.push({ local: tag.local, sitemap: SITEMAP_NAMESPACES.has(tag.uri) });
+        if (path.length === 1) {
+          if (!path[0].sitemap || !["urlset", "sitemapindex"].includes(tag.local)) throw new Error("Expected a sitemap XML root.");
+          nested = tag.local === "sitemapindex";
+        }
+        if (path.length === 3 && tag.local === "loc" && path.every((part) => part.sitemap) && path[1].local === (nested ? "sitemap" : "url")) location = "";
+      };
+      const text = (/** @type {string} */ value) => {
+        if (path.length === 3 && path.every((part) => part.sitemap) && path[2].local === "loc" && path[1].local === (nested ? "sitemap" : "url")) location += value;
+      };
+      parser.ontext = text;
+      parser.oncdata = text;
+      parser.onclosetag = () => {
+        if (path.length === 3 && path.every((part) => part.sitemap) && path[2].local === "loc" && path[1].local === (nested ? "sitemap" : "url") && location.trim() && items.length <= 10_000) {
+          items.push({ loc: location.trim(), nested });
+        }
+        path.pop();
+      };
+      parser.write(xml).close();
+      for (const item of items) {
         if (++entries > 10_000) {
           gap("Sitemap entry limit reached; remaining inventory is unknown.");
           return;
@@ -74,7 +104,7 @@ export async function loadSitemaps(sources, { root, headers, add, event, gap }) 
         const url = new URL(item.loc).href;
         if (!inScope(url, root, "origin")) {
           event(url, "sitemap-outside-origin");
-        } else if (item.originSitemapUrl === null) {
+        } else if (item.nested) {
           if (source.depth >= 5) gap("Sitemap index depth limit reached.");
           else pending.push({ url, depth: source.depth + 1 });
         } else {

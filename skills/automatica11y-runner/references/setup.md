@@ -4,7 +4,7 @@ Read this when `doctor --json` reports a `state` other than `ok`, or when the us
 
 ## If the user already said yes to downloading Chromium
 
-Complete the version check, then skip the plain `doctor` command and run exactly `npx --yes --prefer-online automatica11y@latest doctor --install-browser --json` once in the shell. Do not substitute `automatica11y` for `npx` for this command. Report its `state` and any `install.output` or `problems`. Don't run `doctor` first, invoke a standalone browser installer, or install anything else. Then follow the row for the new state below.
+Complete the version check, then skip the plain `doctor` command and run `npx --yes --prefer-online automatica11y@latest doctor --install-browser --json` once in the shell, using the same verified command prefix as the version check. Report its `state` and any `install.output` or `problems`. Don't run `doctor` first, invoke a standalone browser installer, or install anything else. Then follow the row for the new state below.
 
 Browser consent only authorizes the chosen setup step. Preserve any instruction to show the audit command without running it, including after a download or fallback choice.
 
@@ -26,7 +26,7 @@ A download that succeeds reports `ok`. Continue.
 
 ## An outdated browser
 
-1. Name the browser and its version. Explain that results may be unreliable and the report header will flag it.
+1. Name the browser and its version. In the same message as the browser-choice question, state: "Results may be unreliable; the report header will warn that the browser is outdated."
 2. Ask whether to use that browser or download current Chromium through Playwright (about 100 MB), then wait without auditing or downloading.
 3. If the user declines both, report that no current browser is available and that use of the outdated browser was declined, then stop without auditing. If their reply answers neither option, ask for clarification and wait.
 4. If the user chooses the outdated browser, use `--allow-old-browser` on the audit or comparison and every rerun. Whenever you mention that browser afterward, including next to the final command, use the word "outdated" (for example "the outdated headless-shell 141").

@@ -141,7 +141,7 @@ function knownFlags() {
   const common = read("src/commands/common.js");
   const defs = /OPTION_DEFS = [^{]*\{([\s\S]*?)\n\}\);/.exec(common)[1];
   const names = [...defs.matchAll(/^\s*"?([a-z0-9-]+)"?: \{/gm)].map((m) => `--${m[1]}`);
-  return new Set([...names, "--version", "--plan", "--yes", "--prefer-online", "--install-browser", "--json"]);
+  return new Set([...names, "--version", "--plan", "--yes", "--prefer-online", "--install-browser", "--json", "--silent", "--quiet", "--no-lock", "--node-modules-dir", "--reload", "--force", "--cwd", "--no-lockfile", "--non-interactive", "--ignore-scripts"]);
 }
 
 test("documented flags are supported", () => {

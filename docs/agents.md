@@ -1,6 +1,6 @@
 # Using it with an AI agent.
 
-The tool prints its own guidance, so any agent that can run `npx` can learn to use it. If the tool is installed globally, the agent can run `automatica11y guide skill` instead of `npx automatica11y@latest guide skill`:
+The tool prints its own guidance, so an agent with a supported package runner can learn to use it. If the tool is installed globally, the agent can run `automatica11y guide skill` instead of `npx automatica11y@latest guide skill`:
 
 ```bash
 npx automatica11y@latest guide            # where to start (the AGENTS.md file)
@@ -13,6 +13,8 @@ npx automatica11y@latest guide reporting  # how to write the report from the res
 ```
 
 The core steps are small, and they tell the agent which other topic to read, only when the request needs it. That keeps the agent's context free for the work. For setup, the agent runs `doctor --json`, which names the environment's state, so the agent follows the tool's diagnosis instead of interpreting prose.
+
+If `npx` is rejected by a workspace's `devEngines.packageManager`, use the matching runner from the [agent steps](agent-steps.md) instead, without changing directories. Node 22.15 or newer and npm are still needed for npm package targets. In a restrictive Deno workspace, resolving npm targets with `--plan` downloads and extracts packages into Deno's cache.
 
 The guidance ships with the tool, so it always matches the version you run. Tell your agent to run `npx automatica11y@latest guide` and follow it, then ask for things like "How accessible is Radix Dialog?" or "Compare the accessibility of React Aria and Headless UI." The agent needs to run shell commands and read and write files. Nothing here is tied to one agent.
 
@@ -28,4 +30,4 @@ If your agent loads skills from a folder, copy [`skills/automatica11y`](https://
 
 ## Version safety.
 
-The steps name the version series they were written for, and the first thing they do is check it. If the installed tool is the wrong series, the agent stops and says so, instead of running steps that don't match. An installed copy can be older than the steps expect. In that case use `npx`, which always fetches the latest.
+The steps name the version series they were written for, and the first thing they do is check it. If the installed tool is the wrong series, the agent stops and says so, instead of running steps that don't match. An installed copy can be older than the steps expect. In that case use the appropriate package runner.

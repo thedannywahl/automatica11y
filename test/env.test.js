@@ -10,17 +10,19 @@ import { makeFakeBrowser, makeTree } from "./helpers/fixtures.js";
 
 const onUnix = process.platform !== "win32";
 
-test("checkNode: reports a problem only below the minimum major", () => {
-  assert.equal(checkNode(`${MIN_NODE_MAJOR}.0.0`).length, 0);
+test("checkNode: reports a problem below Node 22.15", () => {
+  assert.equal(checkNode(`${MIN_NODE_MAJOR}.15.0`).length, 0);
+  assert.equal(checkNode(`${MIN_NODE_MAJOR}.14.9`)[0].id, "node");
+  assert.equal(checkNode(`${MIN_NODE_MAJOR + 1}.0.0`).length, 0);
   assert.equal(checkNode(`${MIN_NODE_MAJOR - 1}.9.0`)[0].id, "node");
   assert.deepEqual(checkNode(), checkNode(process.versions.node));
 });
 
-test("Node 21 fails the environment check; Node 22 passes that part", async () => {
+test("Node 21 fails the environment check; Node 22.15 passes that part", async () => {
   const env = { PATH: "", AUTOMATICA11Y_CHROME: "/does/not/exist" };
   const old = await checkEnvironment({ env, nodeVersion: "21.9.0" });
   assert.ok(old.problems.some((p) => p.id === "node"));
-  const fine = await checkEnvironment({ env, nodeVersion: "22.0.0" });
+  const fine = await checkEnvironment({ env, nodeVersion: "22.15.0" });
   assert.ok(!fine.problems.some((p) => p.id === "node"));
 });
 

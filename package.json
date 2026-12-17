@@ -23,7 +23,7 @@
     "skills"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15.0"
   },
   "scripts": {
     "changeset": "changeset",
@@ -43,14 +43,16 @@
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@crawlee/core": "^3.18.2",
-    "@crawlee/playwright": "^3.18.2",
-    "@crawlee/utils": "^3.18.2",
+    "@crawlee/core": "^4.0.1",
+    "@crawlee/playwright": "^4.0.1",
+    "@crawlee/utils": "^4.0.1",
     "@guidepup/virtual-screen-reader": "^0.33.0",
     "accessibility-checker-engine": "^4.0.35",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.65.1",
+    "sax": "^1.8.1",
+    "semver": "^7.8.6",
     "valibot": "^1.5.0",
     "yaml": "^2.9.1"
   },
@@ -72,6 +74,8 @@
     "@shikijs/langs": "^4.6.0",
     "@shikijs/themes": "^4.6.0",
     "@types/node": "^26.6.6",
+    "@types/sax": "^1.2.7",
+    "@types/semver": "^7.7.1",
     "bits-ui": "^2.21.0",
     "marked": "^18.2.1",
     "react": "^19.3.1",

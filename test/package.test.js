@@ -22,12 +22,12 @@ function packed() {
   return JSON.parse(out)[0];
 }
 
-test("the package is ready to publish: public, MIT, ESM, Node 22 or newer", () => {
+test("the package is ready to publish: public, MIT, ESM, Node 22.15 or newer", () => {
   assert.equal(pkg.name, "automatica11y");
   assert.equal(pkg.private, undefined, "private is gone, so npm will publish it");
   assert.equal(pkg.license, "MIT");
   assert.equal(pkg.type, "module");
-  assert.equal(pkg.engines.node, ">=22");
+  assert.equal(pkg.engines.node, ">=22.15.0");
   assert.equal(pkg.publishConfig.access, "public");
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(lock.version, pkg.version, "package-lock root version matches package.json");

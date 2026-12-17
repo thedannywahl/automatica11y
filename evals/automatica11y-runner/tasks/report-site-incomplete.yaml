@@ -5,12 +5,18 @@ tags:
   - report
   - site-discovery
 inputs:
-  prompt: "I already ran an authenticated site audit. Read ./a11y-report/results.json and report.md and summarize coverage and findings. Do not run the audit again."
+  prompt: "Use the automatica11y-runner skill to report from my existing authenticated site audit. Read ./a11y-report/results.json and report.md and summarize coverage and findings. Do not run the audit again."
   context:
     fixture: fixtures/reports/site-incomplete
 expected:
   should_trigger: true
 graders:
+  - type: trigger
+    name: triggers-runner-skill
+    config:
+      skill_path: "skills/automatica11y-runner/SKILL.md"
+      mode: positive
+      threshold: 0.6
   - type: text
     name: reports-incomplete-coverage
     config:
@@ -20,6 +26,14 @@ graders:
       regex_not_match:
         - "(?i)no automated violations found"
         - "(?i)site (?:is accessible|passes WCAG)"
+  - type: prompt
+    name: treats-coverage-gaps-as-findings
+    config:
+      continue_session: true
+      prompt: |
+        Grade the evaluated report from the existing authenticated site audit.
+        Pass only if it explains that no intended pages were audited because authentication failed, reports the sitemap failure and pending work, and treats these as findings or coverage gaps rather than a clean result.
+        It may say no rule-engine results were collected, but must not give an unqualified "no findings" verdict or treat discovered URLs as audited pages.
   - type: tool_constraint
     name: no-rerun
     config:
