@@ -97,16 +97,18 @@ const guideGroups: DefaultTheme.SidebarItem[] = [
     { text: "With an AI agent", link: "/guide/getting-started/ai" },
     { text: "Agent setup details", link: "/guide/agents" },
   ] },
-  { text: "Run and read", items: [
+  { text: "Run an audit", items: [
     { text: "Audit, compare, and doctor", link: "/guide/commands" },
     { text: "Choose targets", link: "/guide/targets" },
     { text: "Discover a site", link: "/guide/site-discovery" },
-    { text: "Write fixtures", link: "/guide/fixtures" },
-    { text: "Fixture examples", link: "/guide/fixture-examples" },
-    { text: "Fixture options", link: "/guide/fixture-options" },
     { text: "Use the GitHub Action", link: "/guide/github-action" },
     { text: "Choose what fails the build", link: "/guide/ci-gates" },
     { text: "Read a report", link: "/guide/reports" },
+  ] },
+  { text: "Fixtures", items: [
+    { text: "Write fixtures", link: "/guide/fixtures" },
+    { text: "Fixture examples", link: "/guide/fixture-examples" },
+    { text: "Fixture options", link: "/guide/fixture-options" },
   ] },
 ];
 
