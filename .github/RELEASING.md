@@ -11,6 +11,8 @@ Complete these settings before enabling the workflow on main:
 
 `RELEASE_PAT` is used for the generated release PR, auto-merge, and the scheduled Renovate workflow. Renovate additionally requires Issues and Workflows read/write permissions for its Dependency Dashboard and GitHub Actions updates. Its writes allow normal PR CI and the merge's main-push workflow to start automatically. The publish job uses `GITHUB_TOKEN` for GitHub tags/releases and `id-token: write` for npm. PR validation receives neither the PAT nor npm OIDC. The workflow never uses `pull_request_target` to execute candidate code.
 
+Use the self-hosted Renovate workflow, not the separate Mend-hosted GitHub App, for this repository. The app does not inherit the workflow's `RENOVATE_ALLOWED_COMMANDS` and may reject the Changeset post-upgrade command. Remove this repository from the app's installation if both are enabled. If the workflow reports a 403 updating the Dependency Dashboard, verify the `RELEASE_PAT` repository access and Issues read/write permission; a successful workflow conclusion alone does not establish that the dashboard update succeeded.
+
 ## Execution
 
 | Event/state | Validation | Result |
