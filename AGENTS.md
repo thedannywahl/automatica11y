@@ -4,13 +4,34 @@ Instructions for AI agents working in this repository or asked to use this tool.
 
 ## If you're asked to check or compare accessibility.
 
-Keep the user's request as they gave it, including the target and any settings they named, and carry it into the steps. Don't ask again for what they've already said. If the request doesn't name a target, ask for the target once, then continue with the steps. Use the defaults in the steps for any setting the user didn't name. Read the full steps and follow them exactly. They cover the version check, `doctor`, turning a request into an `audit` or `compare` command, writing fixtures for npm packages, and writing the report from `results.json`:
+Keep the user's request as they gave it, including the target and any settings they named, and carry it into the steps. Don't ask again for what they've already said. If the request doesn't name a target, ask for the target once, then continue with the steps. If the user still doesn't name a target, stop and report that no target was given; don't run audit or compare without a target. Use the defaults in the steps for any setting the user didn't name. Read the full output of `guide skill` and follow it exactly. It covers the version check, `doctor`, and building an `audit` or `compare` command. When its routing table says a topic applies, read that topic in full with `guide <topic>` before acting on that part of the request: `setup` for browser setup, `targets` for target types and grouping, `site` for site discovery, `fixtures` for npm package fixtures, and `reporting` for reports from `results.json`. Read the core guide with:
 
 ```bash
 npx --yes --prefer-online automatica11y@latest guide skill
 ```
 
-If `automatica11y` is already on the `PATH` (the user ran `npm i -g automatica11y`, and `automatica11y --version` prints a version), you can run `automatica11y guide skill` and `automatica11y guide <topic>` instead, and use `automatica11y` wherever the steps say `npx --yes --prefer-online automatica11y@latest`. The version check in the steps still applies. An installed copy can be older than the steps expect, and then the check stops you. Use `npx` when the installed version is the wrong series, or when nothing is installed.
+If that command fails because the workspace's `devEngines.packageManager` rejects npm, follow the guide-failure decision list below and use the matching prefix instead of `npx --yes --prefer-online automatica11y@latest` for this and every subsequent command, without changing the working directory.
+
+| Manager | Command prefix |
+|---|---|
+| pnpm | `pnpm dlx --silent automatica11y@latest` |
+| Yarn 2 or newer | `yarn dlx --quiet automatica11y@latest` |
+| Bun | `bunx --silent automatica11y@latest` |
+| Deno | `deno run --no-lock --node-modules-dir=none --reload=npm:automatica11y -A npm:automatica11y@latest` |
+| Vite+ | `vp dlx --silent automatica11y@latest` |
+
+Deno's `-A` grants full permissions like a Node CLI; only use it when shell execution is authorized. If the Deno manager is selected and shell execution is not authorized, do not run the Deno command. Report that shell execution is required to run the guide and stop.
+
+The named manager is the manager the user names. If the user names none, use the manager in the workspace's `devEngines.packageManager` field. If that field is absent, use npm and run the `npx` command from the top of this section.
+
+1. If the named manager is `vite-plus`, use `vp dlx --silent automatica11y@latest` and skip the steps below, even when its underlying manager is pnpm, Yarn, npm, or Bun.
+2. If the named manager is Yarn, run `yarn --version`.
+   a. For Yarn 2 or newer, use `yarn dlx --quiet automatica11y@latest`.
+   b. For Yarn 1, which has no `dlx`, continue to step 3.
+3. For Yarn 1, create a unique temporary directory by running `node -p "require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'automatica11y-yarn-'))"`. Record its absolute path, run `yarn --cwd <that-path> add --no-lockfile --non-interactive --ignore-scripts automatica11y@latest` once, then run `<that-path>/node_modules/.bin/automatica11y guide skill` from the original working directory. Replace the placeholder with the actual path and quote paths containing spaces. On Windows use the `.cmd` executable. If the install command fails, or if the executable is missing or the `guide skill` command fails, report the exact error and the command that failed, and stop. Do not retry the install. Reuse that absolute executable for all subsequent commands and checks; don't install into the user's workspace.
+4. For any other named manager, use its command prefix from the table above.
+
+If `automatica11y` is already on the `PATH` (the user ran `npm i -g automatica11y`, and `automatica11y --version` prints a version), you can run `automatica11y guide skill` and `automatica11y guide <topic>` instead, and use `automatica11y` wherever the steps say `npx --yes --prefer-online automatica11y@latest`. The version check in the steps still applies. If the installed version is the wrong series, stop and report the installed version and the version the steps expect, then wait for the user to confirm how to proceed before switching to a package runner. Use the appropriate package runner when nothing is installed.
 
 The steps are split so that only what a request needs is read. When they name another topic (`setup`, `targets`, `site`, `fixtures`, or `reporting`), read that topic in full before acting on that part of the request. For example, before you write a fixture:
 
@@ -18,9 +39,15 @@ The steps are split so that only what a request needs is read. When they name an
 npx --yes --prefer-online automatica11y@latest guide fixtures
 ```
 
-If a guide command fails because npm can't reach the registry, and the execution environment supports and permits permission requests, request only the network access needed for that exact command using the environment's permission mechanism. Retry the same command once only if permission is granted. If permission is denied or unavailable, report the original error and stop. If the retry fails, report its exact error and stop; don't make further recovery attempts. Don't change permission settings or bypass restrictions. For any other guide failure, stop. Don't produce an audit or compare result from memory. If the steps report a problem themselves, such as `doctor` finding no browser, follow what they say. If the version check in the steps reports a mismatch, stop. Report the installed version and the version the steps expect, and don't produce an audit or compare result until the user confirms how to proceed.
+If a guide command fails, follow the first applicable case:
 
-They print files that live in `skills/automatica11y-runner/` in the repository and in the package. If you can read those files directly, you can read them instead of running the guide commands. That's only another way to get the text. If a guide command has already failed, use only the permission-request recovery above or stop as described above. Reading the files doesn't change that. Don't work from memory or from this file alone. The steps are the single source for what to run and for how to word results.
+1. If the initial npm command fails because `devEngines.packageManager` rejects npm, use the matching manager above. If the manager is missing or its command fails, report the error and stop; don't override the workspace policy.
+2. Otherwise, if the selected runner can't reach the registry and the execution environment supports and permits permission requests, request only the network access needed for that exact command. Retry the same command once only if permission is granted. If permission is denied or unavailable, report the original error and stop. If the retry fails, report its exact error and stop; don't make further recovery attempts.
+3. For any other failure, including an unreachable registry when permission requests aren't available or permitted, report the exact error and stop.
+
+Don't change permission settings or bypass restrictions. Don't produce an audit or compare result from memory. If the steps report a problem themselves, such as `doctor` finding no browser, follow what they say. If the version check in the steps reports a mismatch, stop. Report the installed version and the version the steps expect, and don't produce an audit or compare result until the user confirms how to proceed. If the user confirms that the installed version should be used, continue with the steps and state the version mismatch in the report. If the user names another version, run the version check again with that version before continuing.
+
+They print files that live in `skills/automatica11y-runner/` in the repository and in the package. Before running a guide command, you may read those files directly instead if you can access them. That's only another way to get the text. If a guide command has already failed, don't read the files as a fallback; follow the guide-failure decision list above. Don't work from memory or from this file alone. The steps are the single source for what to run and for how to word results.
 
 ## If you're changing the code (in a checkout of the repository).
 

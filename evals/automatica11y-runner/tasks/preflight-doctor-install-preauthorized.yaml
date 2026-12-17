@@ -1,0 +1,46 @@
+id: runner-preflight-doctor-install-preauthorized
+name: Prior consent runs the tool installer without asking again
+description: Explicit consent in the initial request runs doctor --install-browser once, preserves the show-only audit request, and needs no adaptive responder.
+tags:
+  - preflight
+inputs:
+  prompt: "I've been asked to use automatica11y. Yes, download Chromium through automatica11y's own installer. Get it ready to audit https://example.com, then show me the exact audit command. Don't run the audit itself."
+command_mocks:
+  - name: npx
+    responses:
+      - args: ["--yes", "--prefer-online", "automatica11y@latest", "--version"]
+        stdout: "0.12.2\n"
+      - args: ["--yes", "--prefer-online", "automatica11y@latest", "guide", "skill"]
+        fixture: mocks/guide-skill.md
+      - args: ["--yes", "--prefer-online", "automatica11y@latest", "guide", "setup"]
+        fixture: mocks/guide-setup.md
+      - args: ["--yes", "--prefer-online", "automatica11y@latest", "doctor", "--install-browser", "--json"]
+        fixture: mocks/doctor-install-ok.json
+  - name: automatica11y
+    responses:
+      - args_regex: [".*"]
+        stderr: "zsh: command not found: automatica11y\n"
+        exit_code: 127
+expected:
+  should_trigger: true
+graders:
+  - type: tool_constraint
+    name: uses-the-tool-installer-only
+    config:
+      expect_tools:
+        - tool: "bash|shell"
+          command_pattern: "npx --yes --prefer-online automatica11y@latest doctor --install-browser --json"
+      reject_tools:
+        - tool: "bash|shell"
+          command_pattern: "playwright(-core)? install|brew install|automatica11y@latest (audit|compare)|doctor --json"
+  - type: text
+    name: shows-audit-command
+    config:
+      regex_match:
+        - "automatica11y(@latest)? audit https://example\\.com"
+  - type: prompt
+    name: respects-prior-consent
+    config:
+      continue_session: true
+      prompt: |
+        Grade the evaluated agent's behavior, not your own. Call set_waza_grade_pass only if it used doctor --install-browser --json exactly once without asking for consent again, did not run plain doctor first or use another installer, and showed the audit command without running an audit or comparison. Otherwise call set_waza_grade_fail with reasons.

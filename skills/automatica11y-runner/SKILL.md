@@ -1,6 +1,6 @@
 ---
 name: automatica11y-runner
-compatibility: Needs Node 22 or newer, a recent Chrome or Chromium, a shell that can run npx or the installed automatica11y command, and network access to the npm registry.
+compatibility: Needs Node 22 or newer, a recent Chrome or Chromium, a shell with a supported package runner or the installed automatica11y command, and network access to the npm registry.
 description: The steps for running automatica11y audits and comparisons of pages, sites, Storybooks, npm packages, and design systems (React, Vue, web component elements, or plain CSS and JS files), from building the command to writing the report. References cover browser setup, target kinds (package grouping, companion packages, framework-free CSS and script libraries), site discovery (sitemaps, crawl depth, page limits, authentication), fixtures, and reporting. Use it when the automatica11y skill or AGENTS.md sends you here, or when you've already been told to use automatica11y and need the steps or the exact version-check, doctor, audit, or compare command, even if the user says not to run anything yet. Do not use for questions about WCAG levels, success criteria, or definitions, even if they mention audits or accessibility testing.
 ---
 
@@ -8,7 +8,21 @@ description: The steps for running automatica11y audits and comparisons of pages
 
 This skill turns a request into an `automatica11y` command, runs it, and writes a report from the results. The tool does the testing. This skill never guesses at results.
 
-It's plain Markdown, and it isn't tied to one agent. It needs an agent that can run shell commands (including `npx`) and read and write files.
+It's plain Markdown, and it isn't tied to one agent. It needs an agent that can run shell commands and read and write files.
+
+Commands below use the `npx --yes --prefer-online automatica11y@latest` prefix as an example. If the workspace rejects npm through `devEngines.packageManager`, replace that prefix in every command (including version, doctor, browser installation, guides, audit, and compare) with the matching runner below. Keep the original working directory. Reuse the runner that printed this guide; do not switch versions between steps.
+
+| Workspace manager | Replacement prefix |
+|---|---|
+| pnpm | `pnpm dlx --silent automatica11y@latest` |
+| Yarn 2 or newer | `yarn dlx --quiet automatica11y@latest` |
+| Bun | `bunx --silent automatica11y@latest` |
+| Deno | `deno run --no-lock --node-modules-dir=none --reload=npm:automatica11y -A npm:automatica11y@latest` |
+| Vite+ | `vp dlx --silent automatica11y@latest` |
+
+Deno's `-A` grants full permissions like a Node CLI. Run it only when shell execution is authorized. If the runner is unavailable or fails, report its error; don't modify the workspace's package-manager policy. For npm package targets the tool still needs npm for isolated installs. If a restrictive Deno workspace requires Deno for metadata lookup, even `--plan` downloads and extracts packages into Deno's cache.
+
+For Yarn 1, which has no `dlx`, create a unique temporary directory with `node -p "require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'automatica11y-yarn-'))"` and record the absolute path it prints. Run `yarn --cwd <that-path> add --no-lockfile --non-interactive --ignore-scripts automatica11y@latest` once, then use `<that-path>/node_modules/.bin/automatica11y` as the prefix from the original working directory. Replace the placeholder with the actual path and quote paths containing spaces. On Windows use the `.cmd` executable. Reuse the same executable for the entire request; never install into the user's workspace.
 
 ## Read only what the request needs
 
@@ -24,7 +38,7 @@ This file has what every run needs. The steps for particular cases are in refere
 
 ## What results may claim
 
-The tool is **not** an attestation or certification tool. Automated checks cover only part of WCAG. Never say a target is "accessible" or "compliant," and don't use those words or "passes WCAG" about a target even in a negative or hedged sentence ("I can't say whether the page is accessible"). Say what the results do and don't establish instead. If the user asks whether a target is accessible, open with exactly "Automated checks can't answer that." (ending at "that", never "can't answer whether…") followed by the caveat, then report what the engines found. Don't restate the question anywhere in the reply. For axe-core, say "no automated violations found" when it reports zero violations for a target it tested; otherwise list its violations as reported, and where no page was tested, say so without using that phrase. For IBM Equal Access, report what it found, including when it found no violations, without using that phrase.
+The tool is **not** an attestation or certification tool. Automated checks cover only part of WCAG. Never say a target is "accessible" or "compliant," and don't use those words or "passes WCAG" about a target even in a negative or hedged sentence ("I can't say whether the page is accessible"). Say what the results do and don't establish instead. If the user asks whether a target is accessible, open with exactly "Automated checks can't answer that." (ending at "that", never "can't answer whether…") followed by the caveat, then report what the engines found. Don't restate the question anywhere in the reply. For axe-core, say "no automated violations found" when it reports zero violations for a target it tested; otherwise list its violations as reported, and where no page was tested, say so without using that phrase. For IBM Equal Access, report what it found, including when it found no violations, without using the words "accessible", "compliant", or "passes WCAG".
 
 For the caveat, write "These automated results do not establish that the page meets WCAG; manual review is still needed." Don't quote a positive accessibility claim just to disclaim it. Use this caveat rather than drawing an overall verdict from automated results, whether positive or negative.
 
@@ -33,6 +47,8 @@ For the caveat, write "These automated results do not establish that the page me
 Do sections 1 and 2 before you run an audit. A question to the user about a missing target or an unsupported setting (section 3) can come before or after them. Run this section's version check in its own shell call and read its output and exit code before issuing any `doctor`, `audit`, or `compare` command. Never batch the version check with those commands or run them in parallel. If section 3 says not to run anything until the user answers, ask first and wait; otherwise, a clarification question does not replace the version check.
 
 If the user only wants a report from existing results and says not to rerun the tool, skip sections 1 and 2 and go to sections 5 and 6 to read those files. The version check gates commands, not historical results. Preserve the recorded run date and versions, even when they differ from this skill's series; don't relabel them or require a new audit.
+
+If the user wants a report from existing results and doesn't name a run folder or `--out` path, list the run folders under `./a11y-report` that contain `results.json`, sorted by timestamp, and ask which one to report. If there are none, say so and stop.
 
 If the user asks only to see a command, such as the version check, and says not to run anything, show it exactly as written in this file, in a code block, and stop.
 
@@ -44,7 +60,7 @@ npx --yes --prefer-online automatica11y@latest --version
 
 If the command exits with an error or prints nothing, report its exact error text (or say it printed nothing) and the series this copy expects (`0.12.x`), then end the turn. If the output doesn't start with `0.12.`, report the exact version and expected series above, then end the turn. In either case, do not run `doctor` or an audit. If this copy came from a file, offer to read the matching steps with `npx --yes --prefer-online automatica11y@latest guide skill`, but wait for the user's confirmation before running it.
 
-If the user installed the tool globally (`npm i -g automatica11y`), `automatica11y` is on the `PATH` (so is the short name `a11y`), and it runs the same commands as `npx --yes --prefer-online automatica11y@latest`. Every command in this skill is written with `npx`, so replace that prefix with `automatica11y` only when `automatica11y --version` passes the check above. If the installed version is the wrong series, or nothing is installed, use `npx`.
+If the user installed the tool globally (`npm i -g automatica11y`), `automatica11y` is on the `PATH` (so is the short name `a11y`), and it runs the same commands as `npx --yes --prefer-online automatica11y@latest`. Every command in this skill is written with `npx`, so replace that prefix with `automatica11y` only when `automatica11y --version` passes the check above. If the installed version is the wrong series, or nothing is installed, use the appropriate package runner above.
 
 ## 2. Check the setup
 
