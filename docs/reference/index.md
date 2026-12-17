@@ -15,5 +15,6 @@ The steps an agent follows, printed by `automatica11y guide`. They ship with the
 - [Agent steps](/reference/agent-steps/) are the core steps: check the version, run `doctor`, and build an `audit` or `compare` command.
 - [Fixing the setup](/reference/agent-steps/setup) covers what to do for each `doctor` state.
 - [Writing targets](/reference/agent-steps/targets) covers local pages, Storybooks, npm packages, and grouping.
+- [Writing fixtures](/reference/agent-steps/fixtures) covers the fixture contract an agent follows.
 - [Discovering a site](/reference/agent-steps/site-discovery) covers crawling, sitemaps, and authentication.
 - [Writing the report](/reference/agent-steps/reporting) covers turning `results.json` into a report.

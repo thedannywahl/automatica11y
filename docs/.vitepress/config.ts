@@ -120,6 +120,7 @@ const referenceGroups: DefaultTheme.SidebarItem[] = [
   { text: "Agent steps", link: "/reference/agent-steps/", items: [
     { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
     { text: "Writing targets", link: "/reference/agent-steps/targets" },
+    { text: "Writing fixtures", link: "/reference/agent-steps/fixtures" },
     { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
     { text: "Writing the report", link: "/reference/agent-steps/reporting" },
   ] },

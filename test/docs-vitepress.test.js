@@ -41,6 +41,7 @@ const pageList = [
   { source: "skills/automatica11y-runner/SKILL.md", route: "/reference/agent-steps/" },
   { source: "docs/reference/agent-steps/setup.md", route: "/reference/agent-steps/setup" },
   { source: "docs/reference/agent-steps/targets.md", route: "/reference/agent-steps/targets" },
+  { source: "docs/reference/agent-steps/fixtures.md", route: "/reference/agent-steps/fixtures" },
   { source: "docs/reference/agent-steps/site-discovery.md", route: "/reference/agent-steps/site-discovery" },
   { source: "docs/reference/agent-steps/reporting.md", route: "/reference/agent-steps/reporting" },
   { source: "docs/reference/license.md", route: "/reference/license" },
@@ -174,8 +175,9 @@ test("skill pages stay synchronized with their canonical sources", () => {
   assert.doesNotMatch(html["reference/agent-steps/index.html"], /compatibility: Needs Node/);
   const fixtures = readFileSync(join(root, "skills/automatica11y-runner/references/fixtures.md"), "utf8");
   assert.ok(fixtures.startsWith("# Writing fixtures"));
-  assert.ok(html["guide/fixtures.html"].includes("<h1 id=\"writing-fixtures\""));
-  for (const [topic, page] of [["setup", "setup"], ["targets", "targets"], ["site", "site-discovery"], ["reporting", "reporting"]]) {
+  assert.ok(html["guide/fixtures.html"].includes("<h1 id=\"write-fixtures\""));
+  assert.ok(html["reference/agent-steps/fixtures.html"].includes("<h1 id=\"writing-fixtures\""), "the agent steps still show the fixtures reference");
+  for (const [topic, page] of [["setup", "setup"], ["targets", "targets"], ["fixtures", "fixtures"], ["site", "site-discovery"], ["reporting", "reporting"]]) {
     assert.equal(readFileSync(join(root, "docs/reference/agent-steps", `${page}.md`), "utf8").trim(), `<!-- @include: ../../../skills/automatica11y-runner/references/${topic}.md -->`);
     const heading = /^# (.+)$/m.exec(readFileSync(join(root, `skills/automatica11y-runner/references/${topic}.md`), "utf8"))?.[1] ?? "";
     assert.ok(html[`reference/agent-steps/${page}.html`].includes(heading), `${page} shows ${topic}.md`);
