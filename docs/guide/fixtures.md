@@ -2,7 +2,7 @@
 
 A fixture is a small file that renders one component, such as a dialog, a set of tabs, or a menu, in its starting state. automatica11y needs one for each component it tests in an npm package, because it can't tell how a library expects its parts to be assembled. Pages, static HTML, and Storybook builds don't need fixtures.
 
-Components are grouped into archetypes: `button`, `link`, `dialog`, `menu`, `tabs`, `combobox`, `form-field`, `accordion`, `tooltip`, and `live-region`. You write at most one fixture per archetype you care about.
+Components are grouped into archetypes: `button`, `link`, `dialog`, `menu`, `tabs`, `combobox`, `form-field`, `accordion`, `tooltip`, `live-region`, and `chart`. You write at most one fixture per archetype you care about.
 
 ## How the tool fills each archetype
 
@@ -13,7 +13,7 @@ The first run installs the package, loads it in a browser, finds its exports or 
 3. **Generated.** For dialog, menu, tooltip, tabs, accordion, combobox, form-field, and live-region, the tool builds candidates from the package's parts, runs each in the browser, and keeps the first that behaves. `--no-generate` turns this off.
 4. **Gap.** If nothing worked, the report lists what was tried and why each attempt failed. A gap is a finding, not a pass. See [What a result means](/guide/concepts/results).
 
-A generated fixture is a guess about how the library is assembled, so a failure may come from the wiring and not from the library. Write an authored fixture for any archetype that matters to you.
+A generated fixture is a guess about how the library is assembled, so a failure may come from the wiring and not from the library. Write an authored fixture for any archetype that matters to you. A `chart` is never templated or generated, because it has nothing to wire, so it always needs an authored fixture.
 
 ## Write a fixture
 

@@ -10,6 +10,8 @@ axe-core and IBM Equal Access run side by side. They overlap, and each catches t
 
 Keyboard and focus checks for ten archetypes: button, link, dialog, menu, tabs, combobox, form-field, accordion, tooltip, and live-region (a message that appears or changes without moving focus, such as an alert or status message). Each check runs on a fresh page. Archetypes are the standard building blocks of HTML and ARIA patterns. A larger widget, such as a carousel, is tested through the archetypes it's made of.
 
+There is an eleventh archetype, `chart`, for a graphic with nothing to press. It runs the rules and conditions tiers. Interactions and computed checks report it as not applicable, because there is no trigger to exercise or measure.
+
 For contributors, [ARIA-AT-informed fixtures and manual follow-up](/reference/aria-at-fixtures) describes the regression fixtures that exercise these checks and a checklist for trying them with real screen readers.
 
 ## Computed checks

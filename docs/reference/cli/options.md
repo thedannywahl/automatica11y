@@ -15,7 +15,7 @@ These options work on `audit`, `check`, `compare`, and `ci` unless a section say
 
 | Option | Default | What it does | Config key |
 |---|---|---|---|
-| `--archetypes a,b` | all | Limit npm and Storybook targets to these archetypes. | `options.archetypes` |
+| `--archetypes a,b` | all | Limit npm and Storybook targets to these archetypes: `button`, `link`, `dialog`, `menu`, `tabs`, `combobox`, `form-field`, `accordion`, `tooltip`, `live-region`, or `chart`. | `options.archetypes` |
 | `--lib-a11y on,off` | both | For libraries with opt-in accessibility features. See [Fixture options](/guide/fixture-options). | `options.libA11y` |
 | `--mapping <file>` | none | A mapping file for npm targets. | `options.mapping` |
 | `--local-package <name=path>` | none | Use a local package directory or `.tgz` for a named npm package. Repeat for companions. Unmapped packages still resolve from npm. | `localPackages` |
