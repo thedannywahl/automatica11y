@@ -41,6 +41,14 @@ The reserved PR identity is the same repository, branch `changeset-release/main`
 
 Run `npm run lint` and `npm run test:release` with a real Chrome/Chromium browser. The release suite runs the same unfiltered tests as `npm test`, including documentation accessibility checks. CI requires zero skipped tests. Missing-browser or other skips, nonzero test exits and failing lint block releases.
 
+For local validation when system Chrome is unreliable, install the matching Playwright headless shell with `node node_modules/playwright-core/cli.js install --only-shell chromium`, then set `AUTOMATICA11Y_CHROME` to the absolute path of the downloaded `chrome-headless-shell` executable. This override takes precedence over system Chrome and is inherited by the release tests and their child processes:
+
+```bash
+AUTOMATICA11Y_CHROME="/absolute/path/to/chrome-headless-shell" npm run test:release
+```
+
+Use the executable for the current `playwright-core` version rather than an older cached browser. Do not use `--allow-old-browser` to bypass release validation.
+
 Matrix artifacts contain install, browser, lint and test output with Node/run-attempt names. Action scenarios retain reports even for expected finding exits. Job summaries include the validated SHA and zero-skip requirement. Latest-dependency diagnostics retain both versions and test output.
 
 The matrix job has a 40-minute safety limit, but the test command has its own 30-minute deadline (and a 32-minute step limit) so a hung test fails before the job is cancelled and leaves time to upload diagnostics. The deadline covers worker process exit, not just assertions: Node's per-test timeout does not stop a worker whose assertions finished but whose resources remain open. On the command deadline, `SIGUSR2` requests Node diagnostic reports, then processes still running are killed after 10 seconds. Timeouts remain failures, never successful forced exits. Reports omit environment variables and are uploaded in `test-diagnostics/` alongside the normal logs.
