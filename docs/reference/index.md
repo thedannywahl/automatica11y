@@ -2,6 +2,12 @@
 
 Look up commands, options, checks, and agent steps. For tasks and explanations, start with the [guide](/guide/).
 
+## Targets and plans
+
+- [Target syntax](/reference/targets/syntax) covers what a target can be, how kinds map to evidence, sub-paths, and local packages.
+- [Supported frameworks](/reference/targets/frameworks) shows how a package is matched to a framework.
+- [plan.json](/reference/targets/plan-json) documents the plan every run writes.
+
 ## The tool
 
 - [Command line](/reference/cli/) covers every command, every option with its configuration key, the exit codes, and the Node and browser requirements.

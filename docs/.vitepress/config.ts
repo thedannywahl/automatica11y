@@ -122,6 +122,11 @@ const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "Exit codes", link: "/reference/cli/exit-codes" },
     { text: "Environment", link: "/reference/cli/environment" },
   ] },
+  { text: "Targets and plans", items: [
+    { text: "Target syntax", link: "/reference/targets/syntax" },
+    { text: "Supported frameworks", link: "/reference/targets/frameworks" },
+    { text: "plan.json", link: "/reference/targets/plan-json" },
+  ] },
   { text: "The tool", items: [
     { text: "Configuration file", link: "/reference/configuration" },
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },

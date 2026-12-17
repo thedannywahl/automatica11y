@@ -1,9 +1,27 @@
+# Choose targets
 
-# Targets
+A target is `[label=]<spec>`. The label is optional and names the target in the report. This page shows how to point the tool at what you want to test. [Target syntax](/reference/targets/syntax) lists every form, how targets are classified, and the rules for sub-paths and local packages.
 
-For multiple pages within one site, see [site discovery](/guide/site-discovery): opt-in sitemap and rendered-link crawling, bounded scope, trusted authentication hooks and native crawl statistics..
+## Test a page, a build, or a Storybook
 
-## Auditing local workspace packages
+```bash
+automatica11y audit https://example.com/page
+automatica11y audit ./dist
+automatica11y audit storybook=https://example.com/storybook
+```
+
+A path with no prefix is relative to the working folder, so `dist` means `./dist`. A live or local page gives **page** evidence. To audit more than one page of a site, see [Discover a site](/guide/site-discovery).
+
+## Test an npm package
+
+```bash
+automatica11y audit npm:@radix-ui/react-dialog
+automatica11y audit npm:@scope/pkg@1.2.3/button
+```
+
+An npm package gives **component** evidence: each archetype runs from a fixture that marks the control to exercise. A bare word such as `button` is a folder, so write `npm:button` to pick the package. See [Write fixtures](/guide/fixtures) when the tool can't build a component on its own, and [Supported frameworks](/reference/targets/frameworks) for what it can run.
+
+## Test local workspace packages
 
 Build the package first, then map its package name to the directory that contains its built `package.json`, or to a packed `.tgz` file. The mapping applies to primary and companion packages by exact package name. Unmapped packages continue to resolve from npm; a mapped path or package identity error fails instead of falling back to the registry.
 
@@ -29,20 +47,8 @@ localPackages:
   "@scope/components": ./packages/components/dist
   "@scope/interactions": ./packages/interactions/dist
 ```
-A target is `[label=]<spec>`. The label is optional, and names the target in the report.
 
-| Target | Spec |
-|---|---|
-| A live page | `https://example.com/page` |
-| A local page or site | `./page.html` or `./dist`. A path with no prefix is relative to the working folder, so `dist` means `./dist`. Prefixes `../`, `/`, `~`, and `file:` work too. |
-| A Storybook | Its URL, or a local folder with `index.json` or `stories.json`. |
-| An npm package | `npm:name`, `npm:@scope/name`, or `npm:name@version`. Add a sub-path to test one entry of a package: `npm:@scope/pkg/button` or `npm:@scope/pkg@1.2.3/button/v2`. React, Vue 3, Angular 22 and newer, Svelte 5 and newer, plain HTML, and web component libraries work. A library that ships in pieces is one target: join the packages with commas and no spaces, `npm:@scope/components,@scope/interactions`. The first is the primary and names the target, and the others install beside it into the same folder. |
-
-A bare word such as `button` is a path: the folder or file `./button`. Write `npm:button` to pick the package. The prefix is what chooses a package, so a folder with the same name never gets in the way. A bare word that isn't a path fails with a hint, such as "If you meant the npm package, write npm:react."
-
-A local `.html` file is served over `http://localhost`, never `file://`. A static site audits its `index.html` only.
-
-## Comparing libraries that come in pieces
+## Compare libraries that come in pieces
 
 Targets are separated by spaces. Packages inside one target are separated by commas, with no spaces. This compares a design system's plain HTML build (a stylesheet package and a script package) with its React build and its web component build:
 
@@ -55,20 +61,12 @@ automatica11y compare \
 
 An agent reading "compare A, B and C and D" treats the comma as joining packages and "and" as separating targets, so that is three targets: `A,B`, `C`, and `D`. It shows that grouping and asks you to confirm it when the sentence could be read another way.
 
-## Evidence levels
+## Compare two versions of one component
 
-A page target gives **page** evidence: the whole page is tested, and the interaction and computed tiers say "not applicable", because a page carries no trigger to press. An npm package gives **component** evidence: each archetype runs from a fixture that marks the control to exercise. A comparison that mixes the two opens with a warning, because the evidence isn't equivalent.
-
-## Sub-paths of an npm package
-
-`npm:name[@version][/sub/path]` tests one entry of a package, such as `npm:@scope/ui-buttons/button` or `npm:@scope/ui-buttons@11.7.8/button/v2`. That lets you compare two versions of a component side by side:
+A sub-path tests one entry of a package, so you can compare two versions or two components side by side:
 
 ```bash
 automatica11y compare v1=npm:@scope/ui-buttons/button v2=npm:@scope/ui-buttons/button/v2
 ```
 
-The sub-path is what a person would import (`import ... from "@scope/pkg/button"`), and it has to be something the package exports. The version stops at the first slash, and a sub-path can't contain empty parts, `.`, `..`, or backslashes. Capital letters are fine.
-
-The tool checks the sub-path twice. At plan time it reads the registry's `exports` field, so `--plan` rejects a wrong sub-path before anything installs. After the install it checks the package's own `package.json`, and a package with no exports map is checked against its files. A wrong sub-path names the package and version, suggests the closest exports, and lists what the package offers.
-
-For a package with no exports map, a directory uses its `index.js`, `index.mjs`, or `index.cjs` entry. For example, `npm:@instructure/ui-buttons/es/Button/v1/` and `npm:@instructure/ui-buttons/es/Button/v1/index.js` test the same entry. A directory without an index fails and lists available entries at that path, when present.
+The sub-path has to be something the package exports. `--plan` checks it against the registry before anything installs. See [Sub-paths](/reference/targets/syntax#sub-paths).
