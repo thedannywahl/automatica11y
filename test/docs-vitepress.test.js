@@ -22,6 +22,8 @@ const pageList = [
   { source: "docs/guide/getting-started/cli.md", route: "/guide/getting-started/cli" },
   { source: "docs/guide/getting-started/ci.md", route: "/guide/getting-started/ci" },
   { source: "docs/guide/getting-started/ai.md", route: "/guide/getting-started/ai" },
+  { source: "docs/guide/commands.md", route: "/guide/commands" },
+  { source: "docs/guide/ci-gates.md", route: "/guide/ci-gates" },
   { source: "docs/guide/targets.md", route: "/guide/targets" },
   { source: "docs/guide/site-discovery.md", route: "/guide/site-discovery" },
   { source: "docs/guide/fixtures.md", route: "/guide/fixtures" },
@@ -32,7 +34,10 @@ const pageList = [
   { source: "docs/guide/concepts/results.md", route: "/guide/concepts/results" },
   { source: "docs/guide/concepts/limits.md", route: "/guide/concepts/limits" },
   { source: "docs/reference/cli.md", route: "/reference/cli" },
+  { source: "docs/reference/configuration.md", route: "/reference/configuration" },
+  { source: "docs/reference/github-action.md", route: "/reference/github-action" },
   { source: "docs/reference/checks.md", route: "/reference/checks" },
+  { source: "docs/reference/aria-at-fixtures.md", route: "/reference/aria-at-fixtures" },
   { source: "skills/automatica11y-runner/SKILL.md", route: "/reference/agent-steps/" },
   { source: "docs/reference/agent-steps/setup.md", route: "/reference/agent-steps/setup" },
   { source: "docs/reference/agent-steps/targets.md", route: "/reference/agent-steps/targets" },
@@ -188,7 +193,8 @@ test("scrollable tables have keyboard-focusable, uniquely labelled regions", () 
 test("code-group radios have contextually labelled groups without changing their controls", () => {
   /** @type {[string, string[]][]} */
   const cases = [
-    ["guide/getting-started/cli.html", ["Invocation", "Global install", "`audit` command", "`compare` command", "`doctor` command"]],
+    ["guide/getting-started/cli.html", ["Invocation", "Global install"]],
+    ["guide/commands.html", ["`audit` command", "`compare` command", "`doctor` command"]],
     ["guide/getting-started/ci.html", ["`ci` command"]],
   ];
   for (const [page, headings] of cases) {
@@ -260,7 +266,7 @@ test("README preview and public domain remain correct", () => {
 test("the home, quick-start, and runner pages pass the tool's accessibility checks", { skip, timeout: 400_000 }, async () => {
   const server = await serveStatic(out);
   try {
-  for (const page of ["index.html", "guide/getting-started/cli.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
+  for (const page of ["index.html", "guide/getting-started/cli.html", "guide/commands.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
       const cwd = makeTree();
       const { io } = makeIo({ cwd, env: process.env });
       const code = await main(["audit", `${server.origin}/${page}`, "--tiers", "rules,conditions"], io);

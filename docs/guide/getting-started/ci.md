@@ -69,4 +69,4 @@ For GitHub Actions on Ubuntu, use the reusable action, which installs the tool a
     targets: ./dist
 ```
 
-See [Github Action](/guide/github-action) for more details.
+See [Use the GitHub Action](/guide/github-action) for setup, [Choose what fails the build](/guide/ci-gates) for the gates, and [GitHub Action inputs and outputs](/reference/github-action) for the full list.

@@ -98,10 +98,12 @@ const guideGroups: DefaultTheme.SidebarItem[] = [
     { text: "Agent setup details", link: "/guide/agents" },
   ] },
   { text: "Run and read", items: [
+    { text: "Audit, compare, and doctor", link: "/guide/commands" },
     { text: "Choose targets", link: "/guide/targets" },
     { text: "Discover a site", link: "/guide/site-discovery" },
     { text: "Write fixtures", link: "/guide/fixtures" },
     { text: "Use the GitHub Action", link: "/guide/github-action" },
+    { text: "Choose what fails the build", link: "/guide/ci-gates" },
     { text: "Read a report", link: "/guide/reports" },
   ] },
 ];
@@ -109,7 +111,10 @@ const guideGroups: DefaultTheme.SidebarItem[] = [
 const referenceGroups: DefaultTheme.SidebarItem[] = [
   { text: "The tool", items: [
     { text: "Commands and options", link: "/reference/cli" },
+    { text: "Configuration file", link: "/reference/configuration" },
+    { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
     { text: "What it checks", link: "/reference/checks" },
+    { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
     { text: "License and attribution", link: "/reference/license" },
   ] },
   { text: "Agent steps", link: "/reference/agent-steps/", items: [
