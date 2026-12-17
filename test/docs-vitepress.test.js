@@ -26,6 +26,8 @@ const pageList = [
   { source: "docs/guide/github-action.md", route: "/guide/github-action" },
   { source: "docs/guide/reports.md", route: "/guide/reports" },
   { source: "docs/guide/agents.md", route: "/guide/agents" },
+  { source: "docs/guide/concepts/how-it-works.md", route: "/guide/concepts/how-it-works" },
+  { source: "docs/guide/concepts/results.md", route: "/guide/concepts/results" },
   { source: "docs/guide/concepts/limits.md", route: "/guide/concepts/limits" },
   { source: "docs/reference/cli.md", route: "/reference/cli" },
   { source: "docs/reference/checks.md", route: "/reference/checks" },

@@ -198,6 +198,8 @@ export default defineConfig({
     sidebar: {
       "/guide/": [
         { text: "Concepts", items: [
+          { text: "How it works", link: "/guide/concepts/how-it-works" },
+          { text: "What a result means", link: "/guide/concepts/results" },
           { text: "Limits", link: "/guide/concepts/limits" },
         ] },
         { text: "Get started", items: [
