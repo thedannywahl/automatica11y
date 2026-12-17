@@ -10,7 +10,7 @@
   "/agents": "/guide/agents",
   "/limits": "/guide/concepts/limits",
   "/options": "/reference/cli/",
-  "/checks": "/reference/checks",
+  "/checks": "/reference/checks/",
   "/agent-steps": "/reference/agent-steps/",
   "/agent-setup": "/reference/agent-steps/setup",
   "/agent-targets": "/reference/agent-steps/targets",

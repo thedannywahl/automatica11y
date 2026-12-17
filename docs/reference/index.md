@@ -11,7 +11,7 @@ Look up commands, options, checks, and agent steps. For tasks and explanations, 
 ## The tool
 
 - [Command line](/reference/cli/) covers every command, every option with its configuration key, the exit codes, and the Node and browser requirements.
-- [What it checks](/reference/checks) covers the five tiers: rules, interactions, computed checks, conditions, and the virtual screen reader.
+- [Checks](/reference/checks/) covers the five tiers (rules, interactions, computed checks, conditions, and the virtual screen reader) and the component archetypes.
 - [License and attribution](/reference/license) gives the license and credits the W3C's WCAG data.
 
 ## Agent steps

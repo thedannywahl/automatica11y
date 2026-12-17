@@ -12,7 +12,7 @@ Pick how you want to run it:
 
 ## What it tests
 
-Each target runs through up to five tiers: rules from two engines (axe-core and IBM Equal Access), keyboard and focus interactions, contrast and focus measurements, user-setting conditions such as reduced motion and forced colors, and a simulated screen reader. [What it checks](/reference/checks) describes each tier.
+Each target runs through up to five tiers: rules from two engines (axe-core and IBM Equal Access), keyboard and focus interactions, contrast and focus measurements, user-setting conditions such as reduced motion and forced colors, and a simulated screen reader. [What it checks](/reference/checks/) describes each tier.
 
 ## What you can do with it
 

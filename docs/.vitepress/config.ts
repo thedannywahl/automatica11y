@@ -127,10 +127,17 @@ const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "Supported frameworks", link: "/reference/targets/frameworks" },
     { text: "plan.json", link: "/reference/targets/plan-json" },
   ] },
+  { text: "Checks", link: "/reference/checks/", items: [
+    { text: "Rules", link: "/reference/checks/rules" },
+    { text: "Interactions", link: "/reference/checks/interactions" },
+    { text: "Computed checks", link: "/reference/checks/computed" },
+    { text: "Conditions", link: "/reference/checks/conditions" },
+    { text: "Virtual screen reader", link: "/reference/checks/virtual-screen-reader" },
+    { text: "Archetypes", link: "/reference/checks/archetypes" },
+  ] },
   { text: "The tool", items: [
     { text: "Configuration file", link: "/reference/configuration" },
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
-    { text: "What it checks", link: "/reference/checks" },
     { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
     { text: "License and attribution", link: "/reference/license" },
   ] },

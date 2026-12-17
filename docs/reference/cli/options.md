@@ -9,7 +9,7 @@ These options work on `audit`, `check`, `compare`, and `ci` unless a section say
 | `--wcag 2.0\|2.1\|2.2` | `2.2` | The WCAG version. Quote it in YAML. | `options.wcag` |
 | `--level A\|AA\|AAA` | `AA` | The conformance level. IBM Equal Access has no AAA rules, so it runs its AA rules and says so. | `options.level` |
 | `--engine axe,ibm` | both | Which rule engines run. | `options.engines` |
-| `--tiers rules,interactions,computed,conditions,vsr` | all five | Which tiers run. See [What it checks](/reference/checks). | `options.tiers` |
+| `--tiers rules,interactions,computed,conditions,vsr` | all five | Which tiers run. See [What it checks](/reference/checks/). | `options.tiers` |
 
 ## Targets and fixtures
 

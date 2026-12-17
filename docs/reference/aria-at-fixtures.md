@@ -1,6 +1,6 @@
 # ARIA-AT-informed fixtures and manual follow-up
 
-This page is for contributors. It documents fixtures that test the interaction checks described in [What it checks](/reference/checks#interactions).
+This page is for contributors. It documents fixtures that test the interaction checks described in [What it checks](/reference/checks/interactions).
 
 ## ARIA-AT-informed regression fixtures
 

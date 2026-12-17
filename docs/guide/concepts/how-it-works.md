@@ -4,7 +4,7 @@ automatica11y runs accessibility checks against a target and writes down what it
 
 ## What a run does
 
-Five tiers run by default. Use `--tiers` to pick fewer. [What it checks](/reference/checks) describes each one.
+Five tiers run by default. Use `--tiers` to pick fewer. [What it checks](/reference/checks/) describes each one.
 
 - **Rules.** Two rule engines, axe-core and IBM Equal Access, run side by side.
 - **Interactions.** Keyboard and focus checks for ten archetypes, such as dialogs, menus, and tabs.
