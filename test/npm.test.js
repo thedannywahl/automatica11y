@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { main } from "../src/cli.js";
 import { findBrowser } from "../src/env/browser.js";
-import { detectFlavor } from "../src/plan/resolve-npm.js";
+import { detectFlavor, npmView as realNpmView } from "../src/plan/resolve-npm.js";
 import { entry as wcEntry } from "../src/frameworks/wc.js";
 import { candidateMapping } from "../src/plan/mapping.js";
 import { parseMappingFile, parseResults } from "../src/schema.js";
@@ -20,6 +20,77 @@ process.env.TMPDIR = makeTree();
 
 const { browser: available } = await findBrowser();
 const skip = available ? false : "No Chrome or Chromium found";
+
+test("registry lookup uses the required workspace manager without overriding its policy", async () => {
+  for (const [manager, expected] of [["pnpm", "pnpm"], ["yarn", "yarn"], ["bun", "bun"], ["vite-plus", "vp"]]) {
+    /** @type {Array<{command: string, args: string[], cwd: string}>} */
+    const calls = [];
+    const cwd = makeTree();
+    const result = await realNpmView("example@latest", {
+      cwd,
+      run: async (command, args, options) => {
+        calls.push({ command, args, cwd: options.cwd });
+        if (command === "npm") throw Object.assign(new Error("mismatch"), {
+          stderr: `npm error code EBADDEVENGINES\nInvalid name "${manager}" does not match "npm" for "packageManager"`,
+        });
+        if (command === "yarn" && args[0] === "--version") return "4.0.0\n";
+        return JSON.stringify({ name: "example", version: "1.2.3" });
+      },
+    });
+    assert.deepEqual(result, { name: "example", version: "1.2.3" });
+    assert.deepEqual(calls.map((call) => call.command), manager === "yarn" ? ["npm", "yarn", "yarn"] : ["npm", expected]);
+    assert.ok(calls.every((call) => call.cwd === cwd && !call.args.includes("--force")));
+    if (manager === "pnpm") assert.ok(calls[1].args.includes("--no-lockfile"));
+  }
+});
+
+test("Yarn Classic resolves tags and ranges before reading exact metadata", async () => {
+  /** @type {typeof import("../src/plan/resolve-npm.js").npmView} */
+  const view = (spec, options) => realNpmView(spec, { ...options, run: async (command, args) => {
+    if (command === "npm") throw Object.assign(new Error("mismatch"), { stderr: 'Invalid name "yarn" does not match "npm" for "packageManager"' });
+    if (args[0] === "--version") return "1.22.22\n";
+    if (args[1] === "@scope/example") return JSON.stringify({
+      type: "inspect",
+      data: { name: "@scope/example", version: "2.0.0", versions: ["1.0.0", "1.5.0", "2.0.0"], "dist-tags": { latest: "2.0.0", next: "1.5.0" } },
+    });
+    assert.deepEqual(args, ["info", "@scope/example@1.5.0", "--json"]);
+    return JSON.stringify({ type: "inspect", data: { name: "@scope/example", version: "1.5.0", style: "./style.css" } });
+  } });
+  assert.deepEqual(await view("@scope/example@latest"), { name: "@scope/example", version: "2.0.0", versions: ["1.0.0", "1.5.0", "2.0.0"], "dist-tags": { latest: "2.0.0", next: "1.5.0" } });
+  assert.deepEqual(await view("@scope/example@^1.0.0"), { name: "@scope/example", version: "1.5.0", style: "./style.css" });
+  assert.deepEqual(await view("@scope/example@next"), { name: "@scope/example", version: "1.5.0", style: "./style.css" });
+  await assert.rejects(view("@scope/example@^3.0.0"), /No matching version/);
+});
+
+test("Deno metadata fallback reads the resolved package cache without writing a workspace lockfile", async () => {
+  const cache = makeTree({ "package.json": JSON.stringify({ name: "example", version: "1.2.3", exports: "./index.js" }) });
+  const cwd = makeTree();
+  const result = await realNpmView("example@latest", {
+    cwd,
+    run: async (command, args) => {
+      if (command === "npm") throw Object.assign(new Error("mismatch"), { stderr: 'devEngines.packageManager "deno" is not supported' });
+      assert.equal(command, "deno");
+      assert.ok(args.includes("--no-lock"));
+      assert.ok(args.includes("--node-modules-dir=none"));
+      return JSON.stringify({
+        roots: ["npm:example@latest"],
+        redirects: { "npm:example@latest": "npm:/example@1.2.3" },
+        modules: [{ specifier: "npm:/example@1.2.3", npmPackage: "example@1.2.3" }],
+        npmPackages: { "example@1.2.3": { localPath: cache } },
+      });
+    },
+  });
+  assert.deepEqual(result, { name: "example", version: "1.2.3", exports: "./index.js" });
+});
+
+test("registry lookup does not retry unrelated npm failures", async () => {
+  let calls = 0;
+  await assert.rejects(realNpmView("example@latest", { run: async () => {
+    calls += 1;
+    throw Object.assign(new Error("registry unavailable"), { stderr: "ENOTFOUND registry.npmjs.org" });
+  } }), /registry couldn't be reached/);
+  assert.equal(calls, 1);
+});
 
 const REACT_DIALOG = `import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogClose } from "fake-ui";
 export default function Fixture() {
