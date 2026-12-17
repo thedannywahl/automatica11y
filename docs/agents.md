@@ -14,7 +14,7 @@ npx automatica11y@latest guide reporting  # how to write the report from the res
 
 The core steps are small, and they tell the agent which other topic to read, only when the request needs it. That keeps the agent's context free for the work. For setup, the agent runs `doctor --json`, which names the environment's state, so the agent follows the tool's diagnosis instead of interpreting prose.
 
-If `npx` is rejected by a workspace's `devEngines.packageManager`, use the matching runner from the [agent steps](agent-steps.md) instead, without changing directories. Node 22 or newer and npm are still needed for npm package targets. In a restrictive Deno workspace, resolving npm targets with `--plan` downloads and extracts packages into Deno's cache.
+If `npx` is rejected by a workspace's `devEngines.packageManager`, use the matching runner from the [agent steps](agent-steps.md) instead, without changing directories. Node 22.15 or newer and npm are still needed for npm package targets. In a restrictive Deno workspace, resolving npm targets with `--plan` downloads and extracts packages into Deno's cache.
 
 The guidance ships with the tool, so it always matches the version you run. Tell your agent to run `npx automatica11y@latest guide` and follow it, then ask for things like "How accessible is Radix Dialog?" or "Compare the accessibility of React Aria and Headless UI." The agent needs to run shell commands and read and write files. Nothing here is tied to one agent.
 

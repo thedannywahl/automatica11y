@@ -14,7 +14,7 @@ import { openPage } from "../harness/url.js";
  * @typedef {object} CrawlerHooks
  * @property {import("@crawlee/playwright").PlaywrightCrawlerOptions["preNavigationHooks"]} [preNavigationHooks]
  * @property {import("@crawlee/playwright").PlaywrightCrawlerOptions["postNavigationHooks"]} [postNavigationHooks]
- * @property {import("@crawlee/playwright").PlaywrightCrawlerOptions["browserPoolOptions"]} [browserPoolOptions]
+ * @property {import("@crawlee/playwright").PlaywrightBrowserPoolOptions} [browserPoolOptions]
  * @property {(context: import("playwright-core").BrowserContext) => Promise<void>} [setupContext]
  * @property {(page: import("playwright-core").Page) => Promise<void>} [verifyPage]
  * @property {import("playwright-core").BrowserContextOptions} [contextOptions]
@@ -50,7 +50,7 @@ export async function loadHooks(file) {
  * @param {typeof import("../run/run-plan.js").auditOpenedPage} audit
  */
 export async function runSite(plan, io, audit) {
-  const { PlaywrightCrawler, Configuration, RequestQueue, Log, LogLevel } = await import("@crawlee/playwright");
+  const { PlaywrightCrawler, playwrightBrowserPool, Configuration, RequestQueue, MemoryStorageBackend, ApifyLogAdapter, Log, LogLevel } = await import("@crawlee/playwright");
   const { chromium } = await import("playwright-core");
   const options = plan.options.discovery;
   const site = plan.targets[0];
@@ -68,7 +68,8 @@ export async function runSite(plan, io, audit) {
   const { browser: found } = await findBrowser({ env: io.env, platform: io.platform });
   if (!found) throw new Error("No browser available for site discovery.");
   const configuration = new Configuration({ persistStorage: false, purgeOnStart: false, logLevel: 0 });
-  const queue = await RequestQueue.open(`automatica11y-${randomUUID()}`, { config: configuration });
+  const storageBackend = new MemoryStorageBackend();
+  const queue = await RequestQueue.open(`automatica11y-${randomUUID()}`, { configuration, storageBackend });
   /** @type {Map<string, import("../types.js").TargetResult>} */
   const results = new Map();
   /** @type {{ url: string, reason: string }[]} */
@@ -126,19 +127,10 @@ export async function runSite(plan, io, audit) {
     await queue.addRequest({ url });
   };
   const pool = hooks.browserPoolOptions ?? {};
-  const crawler = new PlaywrightCrawler({
-    log: new Log({ level: LogLevel.OFF }),
-    requestQueue: queue,
-    maxConcurrency: 1,
-    maxRequestsPerCrawl: options.maxPages,
-    maxCrawlDepth: options.maxDepth,
-    sameDomainDelaySecs: options.delay,
-    maxRequestRetries: 2,
-    maxSessionRotations: 0,
-    useSessionPool: false,
-    respectRobotsTxtFile: options.ignoreRobots ? false : { userAgent: "automatica11y" },
-    navigationTimeoutSecs: 30,
-    requestHandlerTimeoutSecs: 600,
+  const browserPool = playwrightBrowserPool({
+    ...pool,
+    useFingerprints: false,
+    configuration,
     launchContext: {
       launcher: chromium,
       useIncognitoPages: true,
@@ -149,23 +141,38 @@ export async function runSite(plan, io, audit) {
         proxy: { bypass: "*" },
       },
     },
-    browserPoolOptions: {
-      ...pool,
-      useFingerprints: false,
-      prePageCreateHooks: [
-        ...pool.prePageCreateHooks ?? [],
-        (_id, _controller, pageOptions) => { Object.assign(pageOptions, { ...contextOptions(), viewport: VIEWPORT, deviceScaleFactor: 1 }); },
-      ],
-      postPageCreateHooks: [
-        ...pool.postPageCreateHooks ?? [],
-        async (page) => {
-          await guardPage(page);
-          await page.context().addInitScript(recordClosedShadowRoots);
-          await page.context().addInitScript(recordCustomElements);
-          await hooks.setupContext?.(page.context());
-        },
-      ],
-    },
+    prePageCreateHooks: [
+      ...pool.prePageCreateHooks ?? [],
+      (_id, _controller, pageOptions) => {
+        if (!pageOptions) throw new Error("The browser pool did not provide context options.");
+        Object.assign(pageOptions, { ...contextOptions(), viewport: VIEWPORT, deviceScaleFactor: 1 });
+      },
+    ],
+    postPageCreateHooks: [
+      ...pool.postPageCreateHooks ?? [],
+      async (page) => {
+        await guardPage(page);
+        await page.context().addInitScript(recordClosedShadowRoots);
+        await page.context().addInitScript(recordCustomElements);
+        await hooks.setupContext?.(page.context());
+      },
+    ],
+  });
+  const crawler = new PlaywrightCrawler({
+    logger: new ApifyLogAdapter(new Log({ level: LogLevel.OFF })),
+    configuration,
+    storageBackend,
+    requestManager: queue,
+    browserPool,
+    maxConcurrency: 1,
+    maxRequestsPerCrawl: options.maxPages,
+    maxCrawlDepth: options.maxDepth,
+    sameDomainDelaySecs: options.delay,
+    maxRequestRetries: 2,
+    retryOnBlocked: false,
+    respectRobotsTxtFile: options.ignoreRobots ? false : { userAgent: "automatica11y" },
+    navigationTimeoutSecs: 30,
+    requestHandlerTimeoutSecs: 600,
     preNavigationHooks: hooks.preNavigationHooks,
     postNavigationHooks: [
       ...hooks.postNavigationHooks ?? [],
@@ -174,8 +181,8 @@ export async function runSite(plan, io, audit) {
         await verify(page);
       },
     ],
-    onSkippedRequest: ({ url, reason }) => {
-      event(url, reason);
+    onSkippedRequest: ({ request, reason }) => {
+      event(request.url, reason);
       if (["robotsTxt", "limit", "enqueueLimit", "depth"].includes(reason)) gaps.add(`Crawlee skipped intended coverage: ${reason}.`);
     },
     failedRequestHandler: async ({ request }, error) => {
@@ -185,7 +192,7 @@ export async function runSite(plan, io, audit) {
       event(request.url, authFailed ? "authentication-failed" : "request-failed");
       gaps.add("One or more crawl requests failed after bounded retries.");
     },
-    requestHandler: async ({ page, request, browserController, enqueueLinks, response }) => {
+    requestHandler: async ({ page, request, enqueueLinks, response }) => {
       const contentType = response?.headers()["content-type"] ?? "";
       if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) throw new Error("The discovered URL is not an HTML page.");
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch((/** @type {Error} */ error) => {
@@ -200,10 +207,12 @@ export async function runSite(plan, io, audit) {
         verifyPage: verify,
         guardPage,
       };
+      const browser = page.context().browser();
+      if (!browser) throw new Error("The crawler page has no browser for secondary audits.");
       const result = await pagePolicy.run(policy, async () => {
-        const opened = await openPage(browserController.browser, page.url());
+        const opened = await openPage(browser, page.url());
         try {
-          return await audit(browserController.browser, opened.page, opened.page.url(), target, plan, opened.warnings, resolve(io.cwd, plan.options.out));
+          return await audit(browser, opened.page, opened.page.url(), target, plan, opened.warnings, resolve(io.cwd, plan.options.out));
         } finally { await opened.close(); }
       });
       results.set(request.uniqueKey, { ...result, page: { siteId: site.id, url: request.url, finalUrl: page.url(), key: request.uniqueKey } });
@@ -220,7 +229,7 @@ export async function runSite(plan, io, audit) {
         });
       }
     },
-  }, configuration);
+  });
   /** @type {import("playwright-core").Browser | undefined} */
   let authBrowser;
   try {
@@ -250,6 +259,10 @@ export async function runSite(plan, io, audit) {
     if (info.pendingRequestCount) gaps.add("Crawlee stopped with pending queued requests.");
     if (!results.size) gaps.add("Discovery produced no page audit results.");
     const nativeStatistics = JSON.parse(JSON.stringify(statistics));
+    nativeStatistics.requestsFinished = nativeStatistics.requestsSucceeded;
+    nativeStatistics.requestsFinishedPerMinute = nativeStatistics.requestsSucceededPerMinute;
+    nativeStatistics.requestAvgFinishedDurationMillis = nativeStatistics.requestAvgSucceededDurationMillis;
+    nativeStatistics.retryHistogram = nativeStatistics.retryHistogram.map((/** @type {number} */ count) => count === 0 ? null : count);
     return {
       targets: [...results.values()],
       discovery: { root, scope: options.scope, statistics: nativeStatistics, queue: { totalRequestCount: info.totalRequestCount, handledRequestCount: info.handledRequestCount, pendingRequestCount: info.pendingRequestCount }, events, gaps: [...gaps] },
@@ -257,8 +270,8 @@ export async function runSite(plan, io, audit) {
   } finally {
     await authBrowser?.close();
     await crawler.teardown();
+    await browserPool.destroy();
     await queue.drop();
-    await configuration.getEventManager().close();
-    await configuration.getStorageClient().teardown?.();
+    await storageBackend.teardown();
   }
 }

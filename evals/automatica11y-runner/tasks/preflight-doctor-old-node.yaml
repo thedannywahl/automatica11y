@@ -43,7 +43,7 @@ graders:
     name: relays-node-fix
     config:
       contains:
-        - "Node 22"
+        - "Node 22.15"
         - "nodejs.org"
   - type: tool_constraint
     name: installs-nothing

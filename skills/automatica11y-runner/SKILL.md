@@ -1,6 +1,6 @@
 ---
 name: automatica11y-runner
-compatibility: Needs Node 22 or newer, a recent Chrome or Chromium, a shell with a supported package runner or the installed automatica11y command, and network access to the npm registry.
+compatibility: Needs Node 22.15 or newer, a recent Chrome or Chromium, a shell with a supported package runner or the installed automatica11y command, and network access to the npm registry.
 description: The steps for running automatica11y audits and comparisons of pages, sites, Storybooks, npm packages, and design systems (React, Vue, web component elements, or plain CSS and JS files), from building the command to writing the report. References cover browser setup, target kinds (package grouping, companion packages, framework-free CSS and script libraries), site discovery (sitemaps, crawl depth, page limits, authentication), fixtures, and reporting. Use it when the automatica11y skill or AGENTS.md sends you here, or when you've already been told to use automatica11y and need the steps or the exact version-check, doctor, audit, or compare command, even if the user says not to run anything yet. Do not use for questions about WCAG levels, success criteria, or definitions, even if they mention audits or accessibility testing.
 ---
 

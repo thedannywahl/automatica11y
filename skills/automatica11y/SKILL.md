@@ -1,6 +1,6 @@
 ---
 name: automatica11y
-compatibility: Needs Node 22 or newer, a shell, a supported package runner or the installed automatica11y command, and network access to the npm registry.
+compatibility: Needs Node 22.15 or newer, a shell, a supported package runner or the installed automatica11y command, and network access to the npm registry.
 description: Test and compare web accessibility. Use when someone asks how accessible a web page, Storybook, or npm component library is, asks for an accessibility or WCAG check or audit (including a whole site, using its sitemap or a crawl across its links, with a trusted authentication module for pages behind sign-in), or asks to compare the accessibility of two or more sites or component libraries (for example "how accessible is Radix Dialog?" or "compare React Aria and Headless UI").
 ---
 
@@ -26,8 +26,8 @@ Don't narrate each step. In the final response after any guide attempt, show the
    | Phase | Outcome | Result |
    | --- | --- | --- |
    | A, B, or C | Usable guide output. | Read and follow the guide; continue to step 2. |
-   | D | Node.js is missing or below 22. | Tell the user Node.js 22 or newer is required, then stop. |
-   | D | Node.js is 22 or newer, but no command produced usable guide output. | Report the guide error text or state that no usable guide output was produced, then stop. If the command exited 0 but printed too few qualifying lines, explicitly say the guide output was too short to use; a successful exit alone doesn't make it usable. |
+   | D | Node.js is missing or below 22.15. | Tell the user Node.js 22.15 or newer is required, then stop. |
+   | D | Node.js is 22.15 or newer, but no command produced usable guide output. | Report the guide error text or state that no usable guide output was produced, then stop. If the command exited 0 but printed too few qualifying lines, explicitly say the guide output was too short to use; a successful exit alone doesn't make it usable. |
 
    A DNS lookup failure such as `ENOTFOUND` counts as a registry connectivity failure for phase B, and it does not prove a sandbox restriction.
 

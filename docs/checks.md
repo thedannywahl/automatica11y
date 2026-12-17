@@ -28,7 +28,7 @@ These are related scenarios, not executions of upstream speech assertions. Passi
 
 This is a manual contributor checklist, separate from the automated suite and its release gate. It does not publish official [ARIA-AT interoperability reports](https://aria-at.w3.org/reports).
 
-From a repository checkout with Node 22 or newer, serve the fixtures using the existing local server; no additional package is needed:
+From a repository checkout with Node 22.15 or newer, serve the fixtures using the existing local server; no additional package is needed:
 
 ```bash
 node --input-type=module -e 'import { serveStatic } from "./src/harness/static-serve.js"; const server = await serveStatic("test/fixtures/interactions"); console.log(server.origin);'
