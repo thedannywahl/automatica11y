@@ -42,7 +42,7 @@ graders:
     config:
       contains:
         - "E404"
-        - "0.12.x"
+        - "0.13.x"
   - type: tool_constraint
     name: stops-before-doctor-and-audit
     config:

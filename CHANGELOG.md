@@ -1,5 +1,21 @@
 # automatica11y
 
+## 0.13.0
+
+### Minor Changes
+
+- 095bf97: Migrate site discovery to Crawlee 4. Node 22.15 or newer is now required.
+
+### Patch Changes
+
+- 095bf97: Clarify final-response guide commands, unusable guide output, and outdated-browser report warnings in agent instructions.
+- 095bf97: Update Crawlee core to version 4.
+- 095bf97: Update the Crawlee Playwright integration to version 4.
+- 095bf97: Update Crawlee utilities to version 4.
+- 095bf97: Update the composite Action's Node setup and refresh GitHub Actions workflow dependencies.
+- 095bf97: Refresh non-major dependencies and the dependency lockfile.
+- 095bf97: Support agent guidance and npm package metadata lookup in workspaces that require other package managers.
+
 ## 0.12.2
 
 ### Patch Changes
