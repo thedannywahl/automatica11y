@@ -434,7 +434,9 @@ test("every dependency the code imports is a real dependency", () => {
 
 test("the docs document every flag, every exit code, and the skill install, and the README says what the tool won't do", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
-  const docs = readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => readFileSync(join(root, "docs", name), "utf8")).join("\n");
+  /** @param {string} dir @returns {string[]} */
+  const docFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.name === "node_modules" || entry.name === ".vitepress" ? [] : entry.isDirectory() ? docFiles(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : []);
+  const docs = docFiles(join(root, "docs")).map((file) => readFileSync(file, "utf8")).join("\n");
   const common = readFileSync(join(root, "src/commands/common.js"), "utf8");
   const defs = /OPTION_DEFS = [^{]*\{([\s\S]*?)\n\}\);/.exec(common)[1];
   const flags = [...defs.matchAll(/^\s*"?([a-z0-9-]+)"?: \{/gm)].map((m) => m[1]).filter((f) => f !== "help");

@@ -384,3 +384,17 @@ button:focus-visible,
     }
   }
 }
+/* Section links ("Guide", "Reference") head the sidebar: bold, with room before the first group. */
+.VPSidebarItem.level-0.level-0 {
+  padding-bottom: 0.625rem;
+}
+
+.VPSidebarItem.level-0
+  > .items
+  > li
+  > .VPSidebarItem.level-1.is-link:only-child
+  > .item
+  > .link
+  > .text {
+  font-weight: 700 !important;
+}

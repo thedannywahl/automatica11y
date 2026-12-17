@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type MarkdownIt from "markdown-it";
 import type { Plugin } from "vite";
-import { defineConfig } from "vitepress";
+import { defineConfig, type DefaultTheme } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 
@@ -82,6 +82,58 @@ function redirectPage(target: string) {
 </html>
 `;
 }
+
+const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
+
+const guideGroups: DefaultTheme.SidebarItem[] = [
+  { text: "Concepts", items: [
+    { text: "How it works", link: "/guide/concepts/how-it-works" },
+    { text: "What a result means", link: "/guide/concepts/results" },
+    { text: "Limits", link: "/guide/concepts/limits" },
+  ] },
+  { text: "Get started", items: [
+    { text: "From the command line", link: "/guide/getting-started/cli" },
+    { text: "In CI/CD", link: "/guide/getting-started/ci" },
+    { text: "With an AI agent", link: "/guide/getting-started/ai" },
+    { text: "Agent setup details", link: "/guide/agents" },
+  ] },
+  { text: "Run and read", items: [
+    { text: "Choose targets", link: "/guide/targets" },
+    { text: "Discover a site", link: "/guide/site-discovery" },
+    { text: "Write fixtures", link: "/guide/fixtures" },
+    { text: "Use the GitHub Action", link: "/guide/github-action" },
+    { text: "Read a report", link: "/guide/reports" },
+  ] },
+];
+
+const referenceGroups: DefaultTheme.SidebarItem[] = [
+  { text: "The tool", items: [
+    { text: "Commands and options", link: "/reference/cli" },
+    { text: "What it checks", link: "/reference/checks" },
+    { text: "License and attribution", link: "/reference/license" },
+  ] },
+  { text: "Agent steps", link: "/reference/agent-steps/", items: [
+    { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
+    { text: "Writing targets", link: "/reference/agent-steps/targets" },
+    { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
+    { text: "Writing the report", link: "/reference/agent-steps/reporting" },
+  ] },
+];
+
+// llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
+// would otherwise list only its children.
+const llmsSidebar: DefaultTheme.SidebarItem[] = [
+  { text: "Guide", items: [{ text: "What is automatica11y?", link: "/guide/" }, ...guideGroups] },
+  {
+    text: "Reference",
+    items: [
+      { text: "Reference", link: "/reference/" },
+      ...referenceGroups.map((group) =>
+        group.link ? { ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] } : group,
+      ),
+    ],
+  },
+];
 
 export default defineConfig({
   lang: "en",
@@ -176,7 +228,7 @@ export default defineConfig({
     config: installAccessibleMarkdown,
   },
   vite: {
-    plugins: [docsContentPlugin, pantokenRootPlugin, llmstxt()],
+    plugins: [docsContentPlugin, pantokenRootPlugin, llmstxt({ sidebar: llmsSidebar })],
     build: { cssTarget: "chrome130" },
   },
   buildEnd(siteConfig) {
@@ -192,44 +244,19 @@ export default defineConfig({
     search: { provider: "local" },
     siteTitle: '<span class="brand-mark" aria-hidden="true"></span><span class="brand-main">automatic</span><span class="brand-accent">a11y</span>',
     nav: [
-      { text: "Guide", link: "/guide/getting-started/cli", activeMatch: "/guide/" },
-      { text: "Reference", link: "/reference/cli", activeMatch: "/reference/" },
+      { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
+      { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
     ],
     sidebar: {
       "/guide/": [
-        { text: "Concepts", items: [
-          { text: "How it works", link: "/guide/concepts/how-it-works" },
-          { text: "What a result means", link: "/guide/concepts/results" },
-          { text: "Limits", link: "/guide/concepts/limits" },
-        ] },
-        { text: "Get started", items: [
-          { text: "From the command line", link: "/guide/getting-started/cli" },
-          { text: "In CI/CD", link: "/guide/getting-started/ci" },
-          { text: "With an AI agent", link: "/guide/getting-started/ai" },
-        ] },
-        { text: "Run an audit", items: [
-          { text: "Choose targets", link: "/guide/targets" },
-          { text: "Discover a site", link: "/guide/site-discovery" },
-          { text: "Write fixtures", link: "/guide/fixtures" },
-          { text: "Use the GitHub Action", link: "/guide/github-action" },
-          { text: "Agent setup details", link: "/guide/agents" },
-        ] },
-        { text: "Read the results", items: [
-          { text: "Read a report", link: "/guide/reports" },
-        ] },
+        sectionLink("Guide", "/guide/"),
+        ...guideGroups,
+        sectionLink("Reference", "/reference/"),
       ],
       "/reference/": [
-        { text: "Reference", items: [
-          { text: "Commands and options", link: "/reference/cli" },
-          { text: "What it checks", link: "/reference/checks" },
-          { text: "Agent steps", link: "/reference/agent-steps/", items: [
-            { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
-            { text: "Writing targets", link: "/reference/agent-steps/targets" },
-            { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
-            { text: "Writing the report", link: "/reference/agent-steps/reporting" },
-          ] },
-          { text: "License and attribution", link: "/reference/license" },
-        ] },
+        sectionLink("Guide", "/guide/"),
+        sectionLink("Reference", "/reference/"),
+        ...referenceGroups,
       ],
     },
     footer: {

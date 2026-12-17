@@ -17,6 +17,8 @@ const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.
 const outFile = (route) => (route === "/" ? "index.html" : route.endsWith("/") ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`);
 const pageList = [
   { source: "docs/index.md", route: "/" },
+  { source: "docs/guide/index.md", route: "/guide/" },
+  { source: "docs/reference/index.md", route: "/reference/" },
   { source: "docs/guide/getting-started/cli.md", route: "/guide/getting-started/cli" },
   { source: "docs/guide/getting-started/ci.md", route: "/guide/getting-started/ci" },
   { source: "docs/guide/getting-started/ai.md", route: "/guide/getting-started/ai" },
