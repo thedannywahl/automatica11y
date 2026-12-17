@@ -57,7 +57,7 @@ For the GitHub Action, pass one mapping per line with `local-packages`:
 
 Alternatively, set `localPackages` in `.automatica11y.yml` as in [Targets](/guide/targets#auditing-local-workspace-packages).
 
-The CI command fails (non-zero exit code) on serious-or-higher axe violations, IBM Toolkit level 1 violations, and incomplete execution or coverage by default. All policies are configurable. See [Options](/reference/cli#exit-codes) for more details.
+The CI command fails (non-zero exit code) on serious-or-higher axe violations, IBM Toolkit level 1 violations, and incomplete execution or coverage by default. All policies are configurable. See [Options](/reference/cli/exit-codes) for more details.
 
 ## Github Action
 

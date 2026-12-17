@@ -116,8 +116,13 @@ const guideGroups: DefaultTheme.SidebarItem[] = open([
 ]);
 
 const referenceGroups: DefaultTheme.SidebarItem[] = open([
+  { text: "Command line", link: "/reference/cli/", items: [
+    { text: "Commands", link: "/reference/cli/commands" },
+    { text: "Options", link: "/reference/cli/options" },
+    { text: "Exit codes", link: "/reference/cli/exit-codes" },
+    { text: "Environment", link: "/reference/cli/environment" },
+  ] },
   { text: "The tool", items: [
-    { text: "Commands and options", link: "/reference/cli" },
     { text: "Configuration file", link: "/reference/configuration" },
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
     { text: "What it checks", link: "/reference/checks" },

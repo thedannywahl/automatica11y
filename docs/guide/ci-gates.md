@@ -8,4 +8,4 @@ Incomplete coverage includes failed or unsupported targets, fixture gaps, missin
 
 Disable engine thresholds with YAML `axe: null` or `ibm: null`, or Action inputs `fail-on-axe: none` and `fail-on-ibm: none`. Disable coverage gating with `incomplete: false` or `fail-on-incomplete: 'false'`. Disabling a gate never removes its findings. An excluded engine or rules tier has no inherited CI threshold; an explicitly incompatible threshold is a configuration error.
 
-For the exit codes behind these gates, see [Commands and options](/reference/cli#exit-codes). For what a passing run does and doesn't say, see [What a result means](/guide/concepts/results#what-a-ci-pass-means).
+For the exit codes behind these gates, see [Exit codes](/reference/cli/exit-codes). For what a passing run does and doesn't say, see [What a result means](/guide/concepts/results#what-a-ci-pass-means).

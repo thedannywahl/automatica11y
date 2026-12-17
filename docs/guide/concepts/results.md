@@ -33,4 +33,4 @@ A report says "no automated violations found" only for an engine that reported n
 
 ## What a CI pass means
 
-When a CI policy is enabled, the report includes its outcome. A `passed` outcome means only that the configured gates did not trip. Disabling a gate does not remove its findings. `automatica11y ci` fails on execution and coverage gaps by default, along with serious axe violations and IBM level 1 violations. Engine findings that need manual review and explicit non-rule check failures have separate opt-in gates. See [Exit codes](/reference/cli#exit-codes) and [Choose what fails the build](/guide/ci-gates).
+When a CI policy is enabled, the report includes its outcome. A `passed` outcome means only that the configured gates did not trip. Disabling a gate does not remove its findings. `automatica11y ci` fails on execution and coverage gaps by default, along with serious axe violations and IBM level 1 violations. Engine findings that need manual review and explicit non-rule check failures have separate opt-in gates. See [Exit codes](/reference/cli/exit-codes) and [Choose what fails the build](/guide/ci-gates).

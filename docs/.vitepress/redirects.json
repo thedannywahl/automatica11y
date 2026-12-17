@@ -9,7 +9,7 @@
   "/github-action": "/guide/github-action",
   "/agents": "/guide/agents",
   "/limits": "/guide/concepts/limits",
-  "/options": "/reference/cli",
+  "/options": "/reference/cli/",
   "/checks": "/reference/checks",
   "/agent-steps": "/reference/agent-steps/",
   "/agent-setup": "/reference/agent-steps/setup",
