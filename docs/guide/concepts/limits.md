@@ -1,4 +1,6 @@
-# Limits.
+# Limits
+
+These limits apply to every run. Reports repeat only the ones that affect a specific result. For how gaps and failures are counted, see [What a result means](/guide/concepts/results).
 
 - Automated rules find only part of what WCAG covers. They can't judge whether alt text is meaningful, whether link and heading text make sense in context, cognitive load, real focus and reading order in use, or how real screen readers behave. A person has to check those.
 - Components are tested in the states a fixture shows. Dialogs, menus, tooltips, and comboboxes run closed and open, and live regions run before and after the message. Other states aren't visited.

@@ -1,9 +1,9 @@
 
-# Targets.
+# Targets
 
 For multiple pages within one site, see [site discovery](/guide/site-discovery): opt-in sitemap and rendered-link crawling, bounded scope, trusted authentication hooks and native crawl statistics..
 
-## Auditing local workspace packages.
+## Auditing local workspace packages
 
 Build the package first, then map its package name to the directory that contains its built `package.json`, or to a packed `.tgz` file. The mapping applies to primary and companion packages by exact package name. Unmapped packages continue to resolve from npm; a mapped path or package identity error fails instead of falling back to the registry.
 
@@ -42,7 +42,7 @@ A bare word such as `button` is a path: the folder or file `./button`. Write `np
 
 A local `.html` file is served over `http://localhost`, never `file://`. A static site audits its `index.html` only.
 
-## Comparing libraries that come in pieces.
+## Comparing libraries that come in pieces
 
 Targets are separated by spaces. Packages inside one target are separated by commas, with no spaces. This compares a design system's plain HTML build (a stylesheet package and a script package) with its React build and its web component build:
 
@@ -55,11 +55,11 @@ automatica11y compare \
 
 An agent reading "compare A, B and C and D" treats the comma as joining packages and "and" as separating targets, so that is three targets: `A,B`, `C`, and `D`. It shows that grouping and asks you to confirm it when the sentence could be read another way.
 
-## Evidence levels.
+## Evidence levels
 
 A page target gives **page** evidence: the whole page is tested, and the interaction and computed tiers say "not applicable", because a page carries no trigger to press. An npm package gives **component** evidence: each archetype runs from a fixture that marks the control to exercise. A comparison that mixes the two opens with a warning, because the evidence isn't equivalent.
 
-## Sub-paths of an npm package.
+## Sub-paths of an npm package
 
 `npm:name[@version][/sub/path]` tests one entry of a package, such as `npm:@scope/ui-buttons/button` or `npm:@scope/ui-buttons@11.7.8/button/v2`. That lets you compare two versions of a component side by side:
 

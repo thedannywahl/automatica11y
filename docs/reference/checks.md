@@ -1,16 +1,16 @@
-# What it checks.
+# What it checks
 
 Five tiers run by default. Use `--tiers` to pick fewer.
 
-## Rules.
+## Rules
 
-axe-core and IBM Equal Access run side by side. They overlap, and each catches things the other misses. Their findings are reported separately and never added together. axe-core reports an impact (`minor` to `critical`). IBM reports its Toolkit level, a staged adoption scale where level 1 is essential, high-impact requirements. The two scales aren't comparable.
+axe-core and IBM Equal Access run side by side. They overlap, and each catches things the other misses. Their findings are reported separately and never added together. See [How it works](/guide/concepts/how-it-works#findings-stay-separate) for the two scales.
 
-## Interactions.
+## Interactions
 
 Keyboard and focus checks for ten archetypes: button, link, dialog, menu, tabs, combobox, form-field, accordion, tooltip, and live-region (a message that appears or changes without moving focus, such as an alert or status message). Each check runs on a fresh page. Archetypes are the standard building blocks of HTML and ARIA patterns. A larger widget, such as a carousel, is tested through the archetypes it's made of.
 
-### ARIA-AT-informed regression fixtures.
+### ARIA-AT-informed regression fixtures
 
 For contributors, three good/bad fixture pairs exercise alternative interaction strategies under the existing checks. They are original local examples informed by [ARIA-AT](https://github.com/w3c-cg/aria-at), not an imported ARIA-AT harness or a new runtime tier. Tests use local files without fetching upstream content.
 
@@ -24,7 +24,7 @@ Sources below are pinned to upstream commit `6c0044502636c8fa6452579f6e10a0d7ca8
 
 These are related scenarios, not executions of upstream speech assertions. Passing them does not establish ARIA-AT conformance, W3C endorsement, WCAG certification, or that upstream interoperability results apply to these fixtures or another component library. The simulated screen reader is unchanged.
 
-### Real-screen-reader follow-up.
+### Real-screen-reader follow-up
 
 This is a manual contributor checklist, separate from the automated suite and its release gate. It does not publish official [ARIA-AT interoperability reports](https://aria-at.w3.org/reports).
 
@@ -47,11 +47,11 @@ Keep that terminal open. Append a fixture filename, such as `/menu-active-descen
 
 The automated checks do not validate actual speech, reading-cursor containment, or the full manual-tab activation sequence on arbitrary targets. Adding regression coverage does not mean these real-AT combinations have been exercised; claim a real-AT result only for a combination actually run and recorded.
 
-## Computed checks.
+## Computed checks
 
-automatica11y's own measurements from resolved styles in the browser, for the trigger of each archetype fixture: text contrast in rest, hover, keyboard focus, and pressed states (1.4.3), the contrast of the control's edge, fill, or icon (1.4.11), and the contrast and thickness of the focus indicator (1.4.11, and 2.4.13 at level AAA). A page that uses a gradient, an image, or transparency behind the control can't be reduced to one color, so that check reports `undetermined`, which is a gap and never a pass. These results are reported on their own and never added to the rule engines' counts.
+automatica11y's own measurements from resolved styles in the browser, for the trigger of each archetype fixture: text contrast in rest, hover, keyboard focus, and pressed states (1.4.3), the contrast of the control's edge, fill, or icon (1.4.11), and the contrast and thickness of the focus indicator (1.4.11, and 2.4.13 at level AAA). A page that uses a gradient, an image, or transparency behind the control can't be reduced to one color, so that check reports `undetermined`. See [What a result means](/guide/concepts/results#check-results). These results are reported on their own and never added to the rule engines' counts.
 
-## Conditions.
+## Conditions
 
 How the page holds up under a user's settings and environment. Each check opens fresh copies of the page and says what happened:
 
@@ -65,12 +65,10 @@ How the page holds up under a user's settings and environment. Each check opens 
 
 Conditions run on whole pages and on component fixtures. Storybook stories are reported as not applicable.
 
-## Virtual screen reader.
+## Virtual screen reader
 
 The announcements a simulated screen reader makes, recorded as data. The output is simulated. It isn't a real screen reader, and real ones announce things differently.
 
-## What every result says.
+## What every result says
 
-Every result says what it ran, or why it didn't. A gap, a failure, or a result that can't be tested is a finding. It never counts as a pass.
-
-`automatica11y ci` fails on execution and coverage gaps by default: failed or unsupported targets, missing fixtures or requested results, untestable checks, `undetermined` or `error` measurements, failed Storybook stories, and coverage truncated by the story cap. Intentional tier/archetype exclusions and genuinely inapplicable checks are not failures. Engine findings needing manual review and explicit non-rule check failures have separate opt-in gates. See [CI configuration](/guide/github-action).
+Every result says what it ran, or why it didn't. See [What a result means](/guide/concepts/results) for how gaps, failures, and `undetermined` results are treated, and for what a CI pass means. Engine findings needing manual review and explicit non-rule check failures have separate opt-in gates. See [CI configuration](/guide/github-action).
