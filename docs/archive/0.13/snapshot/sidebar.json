@@ -1,0 +1,84 @@
+{
+  "/": [
+    {
+      "text": "Guide",
+      "items": [
+        {
+          "text": "Quick Start",
+          "items": [
+            {
+              "text": "CLI",
+              "link": "/quick-start-cli"
+            },
+            {
+              "text": "CI/CD",
+              "link": "/quick-start-ci"
+            },
+            {
+              "text": "AI",
+              "link": "/quick-start-ai"
+            }
+          ]
+        },
+        {
+          "text": "Targets",
+          "link": "/targets"
+        },
+        {
+          "text": "Site discovery",
+          "link": "/site-discovery"
+        },
+        {
+          "text": "What it checks",
+          "link": "/checks"
+        },
+        {
+          "text": "Options and exit codes",
+          "link": "/options"
+        },
+        {
+          "text": "GitHub Action",
+          "link": "/github-action"
+        },
+        {
+          "text": "Reading a report",
+          "link": "/reports"
+        },
+        {
+          "text": "Writing fixtures",
+          "link": "/writing-fixtures"
+        },
+        {
+          "text": "Using it with an AI agent",
+          "link": "/agents"
+        },
+        {
+          "text": "The agent steps",
+          "link": "/agent-steps",
+          "items": [
+            {
+              "text": "Fixing the setup",
+              "link": "/agent-setup"
+            },
+            {
+              "text": "Writing targets",
+              "link": "/agent-targets"
+            },
+            {
+              "text": "Discovering a site",
+              "link": "/agent-site-discovery"
+            },
+            {
+              "text": "Writing the report",
+              "link": "/agent-reporting"
+            }
+          ]
+        },
+        {
+          "text": "Limits",
+          "link": "/limits"
+        }
+      ]
+    }
+  ]
+}
