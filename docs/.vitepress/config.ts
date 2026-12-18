@@ -10,7 +10,7 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner, type BannerThemeConfig } from "vitepress-plugin-banner";
-import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, navSnapshot, sidebar } from "./config/sidebar.ts";
+import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 /** The switcher shows the version being read. Its name starts with that text, so a screen reader hears what's on screen. */
@@ -68,7 +68,7 @@ function installAccessibleMarkdown(md: MarkdownIt) {
     env.automatica11ySectionHeading = tokens[index + 1]?.content || "this page";
     return renderHeading ? renderHeading(tokens, index, options, env, self) : self.renderToken(tokens, index, options);
   };
-  md.renderer.rules.table_open = (tokens, index, options, env, self) => {
+  md.renderer.rules.table_open = (_tokens, _index, _options, env) => {
     const heading = env.automatica11ySectionHeading || "this page";
     const counts = env.automatica11yTableCounts ??= new Map();
     const count = (counts.get(heading) ?? 0) + 1;
@@ -214,7 +214,7 @@ export default defineSiteConfig({
       .replace(/<html([^>]*)>/, (tag) =>
         tag.includes("data-pantoken-color") ? tag : tag.replace(/>$/, ' data-pantoken-color="plum">'),
       )
-      .replace(/<div class="VPContent([^\"]*)" id="VPContent"/, (tag, classes) =>
+      .replace(/<div class="VPContent([^"]*)" id="VPContent"/, (tag, classes) =>
         `${tag}${classes.includes("is-home") ? ' role="main"' : ""} tabindex="-1"`,
       )
       .replace('<aside class="VPSidebar"', '<aside class="VPSidebar" aria-label="Documentation navigation"');
