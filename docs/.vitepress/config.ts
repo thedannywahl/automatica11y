@@ -98,7 +98,6 @@ const guideGroups: DefaultTheme.SidebarItem[] = open([
     { text: "From the command line", link: "/guide/getting-started/cli" },
     { text: "In CI/CD", link: "/guide/getting-started/ci" },
     { text: "With an AI agent", link: "/guide/getting-started/ai" },
-    { text: "Agent setup details", link: "/guide/agents" },
   ] },
   { text: "Run an audit", items: [
     { text: "Audit, compare, and doctor", link: "/guide/commands" },

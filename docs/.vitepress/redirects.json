@@ -7,7 +7,7 @@
   "/writing-fixtures": "/guide/fixtures",
   "/reports": "/guide/reports",
   "/github-action": "/guide/github-action",
-  "/agents": "/guide/agents",
+  "/agents": "/guide/getting-started/ai",
   "/limits": "/guide/concepts/limits",
   "/options": "/reference/cli/",
   "/checks": "/reference/checks/",
@@ -15,5 +15,6 @@
   "/agent-setup": "/reference/agent-steps/setup",
   "/agent-targets": "/reference/agent-steps/targets",
   "/agent-site-discovery": "/reference/agent-steps/site-discovery",
-  "/agent-reporting": "/reference/agent-steps/reporting"
+  "/agent-reporting": "/reference/agent-steps/reporting",
+  "/guide/agents": "/guide/getting-started/ai"
 }
