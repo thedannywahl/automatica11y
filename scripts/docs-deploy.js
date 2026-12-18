@@ -15,14 +15,14 @@ export function trustedReleaseRun(run) {
 export function validateDocsRequest(request, expectedSha) {
   assert.match(request.sha, /^[a-f0-9]{40}$/);
   assert.equal(request.sha, expectedSha, "Docs artifact must identify its producer commit.");
-  assert.match(request.version, /^\d+\.\d+\.\d+$/);
+  assert.match(request.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?$/);
   assert.equal(request.tag, "v" + request.version, "Docs tag must match the released version.");
   return request;
 }
 
 /** @param {string} source */
 export function validateManualSource(source) {
-  assert.ok(source === "main" || /^v\d+\.\d+\.\d+$/.test(source), "Manual docs source must be main or an existing stable release tag.");
+  assert.ok(source === "main" || /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?$/.test(source), "Manual docs source must be main or an existing release tag.");
   return source;
 }
 
