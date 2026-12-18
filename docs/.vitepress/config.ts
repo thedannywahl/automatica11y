@@ -10,7 +10,7 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner } from "vitepress-plugin-banner";
-import { guideGroups, llmsSidebar, referenceGroups, sectionLink } from "./config/sidebar.ts";
+import { frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 const description = "Test and compare the accessibility of web pages, Storybook builds, and npm component libraries.";
@@ -243,18 +243,7 @@ export default defineVersionedConfig({
         },
       ],
     },
-    sidebar: {
-      "/guide/": [
-        sectionLink("Guide", "/guide/"),
-        ...guideGroups,
-        sectionLink("Reference", "/reference/"),
-      ],
-      "/reference/": [
-        sectionLink("Guide", "/guide/"),
-        sectionLink("Reference", "/reference/"),
-        ...referenceGroups,
-      ],
-    },
+    sidebar: { ...sidebar, ...frozenSidebars(versions.archived) },
     footer: {
       message: "Released under the MIT License",
       copyright: `automatica11y. Source on <a href="${repo}">GitHub</a>; install from <a href="https://www.npmjs.com/package/automatica11y">npm</a>.`,

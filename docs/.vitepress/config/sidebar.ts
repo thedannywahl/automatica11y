@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { DefaultTheme } from "vitepress";
 
 export const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
@@ -87,3 +90,27 @@ export const llmsSidebar: DefaultTheme.SidebarItem[] = [
     ],
   },
 ];
+
+/** The site sidebar, keyed by section. The release step freezes it into each archived version. */
+export const sidebar: DefaultTheme.Sidebar = {
+  "/guide/": [sectionLink("Guide", "/guide/"), ...guideGroups, sectionLink("Reference", "/reference/")],
+  "/reference/": [sectionLink("Guide", "/guide/"), sectionLink("Reference", "/reference/"), ...referenceGroups],
+};
+
+const archiveRoot = join(dirname(fileURLToPath(import.meta.url)), "../../archive");
+
+/**
+ * Each archived version keeps the sidebar it had when it was frozen, because the pages it links to may have moved
+ * or gone away since. The current sidebar applies to the latest version and to `next`.
+ */
+export function frozenSidebars(versions: string[]): DefaultTheme.Sidebar {
+  const frozen: Record<string, DefaultTheme.SidebarItem[]> = {};
+  for (const key of versions) {
+    const file = join(archiveRoot, key, "snapshot/sidebar.json");
+    if (!existsSync(file)) throw new Error(`docs/archive/${key} has no snapshot/sidebar.json. Freeze it with scripts/docs-freeze.js.`);
+    for (const [route, items] of Object.entries(JSON.parse(readFileSync(file, "utf8")) as Record<string, DefaultTheme.SidebarItem[]>)) {
+      frozen[`/${key}${route}`] = items;
+    }
+  }
+  return frozen;
+}
