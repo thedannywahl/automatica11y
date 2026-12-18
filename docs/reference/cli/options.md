@@ -1,6 +1,6 @@
 # Options
 
-These options work on `audit`, `check`, `compare`, and `ci` unless a section says otherwise. The last column is the matching key in the [configuration file](/reference/configuration). A flag overrides the file.
+These options work on `audit`, `check`, `compare`, and `ci` unless a section says otherwise. The last column is the matching key in the [configuration file](/reference/configuration/). A flag overrides the file.
 
 ## Standards and engines
 

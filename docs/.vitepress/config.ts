@@ -135,13 +135,15 @@ const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "Virtual screen reader", link: "/reference/checks/virtual-screen-reader" },
     { text: "Archetypes", link: "/reference/checks/archetypes" },
   ] },
+  { text: "Configuration", link: "/reference/configuration/", items: [
+    { text: "Crawler config module", link: "/reference/configuration/crawler-module" },
+  ] },
   { text: "Output files", link: "/reference/output/", items: [
     { text: "results.json", link: "/reference/output/results-json" },
     { text: "mapping.json", link: "/reference/output/mapping-json" },
     { text: "report.md", link: "/reference/output/report-md" },
   ] },
   { text: "The tool", items: [
-    { text: "Configuration file", link: "/reference/configuration" },
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
     { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
     { text: "License and attribution", link: "/reference/license" },

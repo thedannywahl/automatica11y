@@ -31,7 +31,7 @@ jobs:
 
 `tiers: rules` intentionally limits coverage to rule engines. Omit it to run all five tiers. A URL or `npm:package` can replace the built path. For npm targets, check in authored fixtures and mappings when generated fixtures are insufficient.
 
-To choose which findings fail the build, see [Choose what fails the build](/guide/ci-gates). To keep settings in a file, see the [configuration file](/reference/configuration).
+To choose which findings fail the build, see [Choose what fails the build](/guide/ci-gates). To keep settings in a file, see the [configuration file](/reference/configuration/).
 
 ## Site audits
 

@@ -8,6 +8,11 @@ Look up commands, options, checks, and agent steps. For tasks and explanations, 
 - [Supported frameworks](/reference/targets/frameworks) shows how a package is matched to a framework.
 - [plan.json](/reference/targets/plan-json) documents the plan every run writes.
 
+## Configuration
+
+- [Configuration file](/reference/configuration/) documents every field of `.automatica11y.yml`, its precedence, and how paths resolve.
+- [Crawler config module](/reference/configuration/crawler-module) documents the hook module for signing in to a site audit.
+
 ## Output
 
 - [Output files](/reference/output/) lists what a run writes.

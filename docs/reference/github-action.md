@@ -6,7 +6,7 @@ For setup and examples, see [Use the GitHub Action](/guide/github-action).
 
 Named audit inputs are `wcag`, `level`, `tiers`, `engine`, `archetypes`, `lib-a11y`, `mapping`, `max-stories`, `generate`, `screenshots`, and `out`. Lists use commas. `generate`, `screenshots`, `fail-on-incomplete`, `fail-on-review`, `fail-on-checks`, `upload-artifact`, and `summary` take `'true'` or `'false'`. Blank inputs leave YAML values unchanged. All inputs are documented in the root Action metadata. There is no raw shell-arguments input.
 
-Shared settings such as failure thresholds, artifacts, and the managed server can also come from the [configuration file](/reference/configuration). For what each failure gate does, see [Choose what fails the build](/guide/ci-gates).
+Shared settings such as failure thresholds, artifacts, and the managed server can also come from the [configuration file](/reference/configuration/). For what each failure gate does, see [Choose what fails the build](/guide/ci-gates).
 
 ## Reports and outputs
 

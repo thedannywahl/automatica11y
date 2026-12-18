@@ -24,7 +24,7 @@ Audits two or more targets with the same settings and writes one comparative rep
 automatica11y ci [<target>...] [options]
 ```
 
-Audits one target or compares several, with gates meant for a build pipeline. Targets can come from the [configuration file](/reference/configuration). Differences from `audit` and `compare`:
+Audits one target or compares several, with gates meant for a build pipeline. Targets can come from the [configuration file](/reference/configuration/). Differences from `audit` and `compare`:
 
 - Defaults fail the run on axe violations at `serious` or higher, IBM Toolkit level 1 violations, and incomplete execution or coverage. Manual review findings and non-rule check failures are opt-in. See [Choose what fails the build](/guide/ci-gates).
 - It accepts the managed-server options `--server-command`, `--server-url`, `--server-timeout`, and `--server-working-directory`, which start a local application before the audit and stop it afterward.

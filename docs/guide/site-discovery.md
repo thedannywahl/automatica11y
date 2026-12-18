@@ -36,6 +36,8 @@ CI defaults to failing on incomplete coverage, including robots exclusions of in
 
 ## Trusted authentication hooks
 
+The [crawler config module reference](/reference/configuration/crawler-module) lists every field.
+
 Pass a local module with `--crawler-config ./crawler.config.mjs`. It executes with your process privileges: review it as trusted code. Never run untrusted PR hook code with secrets.
 
 ```js
