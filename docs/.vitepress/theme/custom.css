@@ -400,13 +400,12 @@ button:focus-visible,
 }
 
 /*
- * The version banner keeps the palette its rule picks (its background), but the palette's own label colour has too
- * little contrast against its tint, so the text, label, and link use the page's text colour. The link and label stay
- * bold and underlined, so colour isn't the only cue.
+ * The banner's soft variant expects a pale tint behind its coloured label. The theme maps every --vp-c-*-soft colour
+ * to a solid InstUI background (dark amber in dark mode), which leaves the label too little contrast. Mix a tint from
+ * the rule's own colour and the page background instead. Solid banners keep the palette as it is.
  */
-.VPBanner > .content {
-  --vp-banner-text: var(--vp-c-text-1);
-  --vp-banner-label: var(--vp-c-text-1);
+.VPBanner > .content.soft {
+  --vp-banner-background: color-mix(in srgb, var(--vp-banner-color, var(--vp-c-text-1)) 16%, var(--vp-c-bg));
 }
 
 /* llms.txt documents the latest release only, so its link is hidden on a preview or an archived version. */
