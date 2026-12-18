@@ -31,7 +31,7 @@
     "release": "changeset publish",
     "test": "node --test --test-concurrency=2 --test-reporter=spec test/*.test.js",
     "test:release": "npm test",
-    "lint": "tsc -p jsconfig.json",
+    "lint": "tsc -p jsconfig.json && tsc -p docs/.vitepress/tsconfig.json",
     "eval:bootstrap": "waza run evals/automatica11y/wazaEval.yaml -v",
     "eval:runner": "waza run evals/automatica11y-runner/wazaEval.yaml -v",
     "eval:runner:e2e": "waza run evals/e2e/automatica11y-runner/wazaEval.yaml -v",

@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import type MarkdownIt from "markdown-it";
 import type { Plugin } from "vite";
 import { defineVersionedConfig } from "@viteplus/versions";
-import type { DefaultTheme } from "vitepress";
+import type { DefaultTheme, UserConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
-import { banner } from "vitepress-plugin-banner";
+import { banner, type BannerThemeConfig } from "vitepress-plugin-banner";
 import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, navSnapshot, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
@@ -104,7 +104,25 @@ function redirectPage(target: string) {
 `;
 }
 
-export default defineVersionedConfig({
+type VersionsConfig = {
+  current: string;
+  latest: string;
+  sources: string;
+  archive: string;
+  versions: Record<string, { label: string; path?: string }>;
+  canonical: boolean;
+  versionSwitcher: false;
+};
+
+/** The plugin's own config type is too deep for TypeScript to check. This is the shape this site passes it. */
+const defineSiteConfig = defineVersionedConfig as unknown as (
+  configuration: Omit<UserConfig<BannerThemeConfig>, "themeConfig"> & {
+    versionsConfig: VersionsConfig;
+    themeConfig: Record<string, unknown>;
+  },
+) => UserConfig<DefaultTheme.Config>;
+
+export default defineSiteConfig({
   lang: "en",
   versionsConfig: {
     current: versions.latest,
