@@ -400,11 +400,11 @@ button:focus-visible,
 }
 
 /*
- * The version banner. The theme's tinted palette gives the label too little contrast against its own tint, so
- * the banner uses the page's text and soft background, and the label and link stay bold and underlined.
+ * The version banner keeps the palette its rule picks (its background), but the palette's own label colour has too
+ * little contrast against its tint, so the text, label, and link use the page's text colour. The link and label stay
+ * bold and underlined, so colour isn't the only cue.
  */
 .VPBanner > .content {
-  --vp-banner-background: var(--vp-c-bg-soft);
   --vp-banner-text: var(--vp-c-text-1);
   --vp-banner-label: var(--vp-c-text-1);
 }
