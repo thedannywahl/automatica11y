@@ -4,27 +4,41 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toJsonSchema } from "@valibot/to-json-schema";
 import { PlanSchema } from "../src/schema.js";
+import { configJsonSchema } from "./config-json-schema.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = "https://automatica11y.dev";
 
-/** The schemas the site publishes. `page` is where the working copy keeps the generated file, under `docs/src`. */
-export const SCHEMAS = [{ name: "plan", schema: PlanSchema, page: "reference/specification/plan.schema.json" }];
+/**
+ * The schemas the site publishes. `file` is where each one lives beside the pages of a version. A version frozen
+ * before the reference section existed keeps them in `specification/` instead.
+ * @typedef {{ name: string, file: string, document: () => string }} SchemaFile
+ */
 
 /**
  * The JSON Schema for one format, without an ID. A frozen version keeps this exact text, so each published version
  * describes the format as that release wrote it.
- * @param {import("valibot").GenericSchema} schema
+ * @param {import("valibot").GenericSchema | object} schema
  */
 export function schemaDocument(schema) {
-  return `${JSON.stringify(toJsonSchema(/** @type {never} */ (schema), { errorMode: "throw", target: "draft-07" }), null, 2)}\n`;
+  const json = "~standard" in schema ? toJsonSchema(/** @type {never} */ (schema), { errorMode: "throw", target: "draft-07" }) : schema;
+  return `${JSON.stringify(json, null, 2)}\n`;
 }
+
+/** @type {SchemaFile[]} */
+export const SCHEMAS = [
+  { name: "plan", file: "reference/specification/plan.schema.json", document: () => schemaDocument(PlanSchema) },
+  { name: "config", file: "reference/specification/config.schema.json", document: () => schemaDocument(configJsonSchema) },
+];
+
+/** Where an older version keeps a schema file: the same name, one folder up. @param {string} file */
+const olderFile = (file) => file.replace(/^reference\//, "");
 
 /**
  * Give a schema the ID it is published under. The ID is the address it is served from, so a copy kept somewhere else
  * still says where it came from.
  * @param {string} text The schema without an ID.
- * @param {string} name `plan`.
+ * @param {string} name `plan` or `config`.
  * @param {string} version `0.13`, `next`, or empty for the latest alias.
  */
 export function withId(text, name, version) {
@@ -34,10 +48,10 @@ export function withId(text, name, version) {
 
 /** Write the working copy of each schema into `docs/src`. @param {string} [base] */
 export function writeWorkingSchemas(base = root) {
-  for (const { schema, page } of SCHEMAS) {
-    const file = join(base, "docs/src", page);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, schemaDocument(schema));
+  for (const { file, document } of SCHEMAS) {
+    const path = join(base, "docs/src", file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, document());
   }
 }
 
@@ -58,10 +72,10 @@ export function publishSchemas({ outDir, folders, latest, base = root }) {
     written.push(path);
   };
   for (const [version, folder] of Object.entries(folders)) {
-    for (const { name, page } of SCHEMAS) {
-      const source = join(base, "docs", folder, page);
-      if (!existsSync(source)) continue;
-      const text = readFileSync(source, "utf8");
+    for (const { name, file } of SCHEMAS) {
+      const page = [file, olderFile(file)].find((candidate) => existsSync(join(base, "docs", folder, candidate)));
+      if (!page) continue;
+      const text = readFileSync(join(base, "docs", folder, page), "utf8");
       put(join(outDir, "schemas", version, `${name}.schema.json`), withId(text, name, version));
       put(join(outDir, version, page), withId(text, name, version));
       if (version === latest) put(join(outDir, "schemas", `${name}.schema.json`), withId(text, name, ""));
@@ -72,5 +86,5 @@ export function publishSchemas({ outDir, folders, latest, base = root }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeWorkingSchemas();
-  console.log(`Wrote ${SCHEMAS.map(({ page }) => `docs/src/${page}`).join(", ")}`);
+  console.log(`Wrote ${SCHEMAS.map(({ file }) => `docs/src/${file}`).join(", ")}`);
 }
