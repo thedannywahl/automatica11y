@@ -37,7 +37,8 @@ export const guideGroups: DefaultTheme.SidebarItem[] = open([
 ]);
 
 export const referenceGroups: DefaultTheme.SidebarItem[] = open([
-  { text: "Command line", link: "/reference/cli/", items: [
+  { text: "Command line", items: [
+    { text: "Overview", link: "/reference/cli/" },
     { text: "Commands", link: "/reference/cli/commands" },
     { text: "Options", link: "/reference/cli/options" },
     { text: "Exit codes", link: "/reference/cli/exit-codes" },
@@ -48,7 +49,8 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "Supported frameworks", link: "/reference/targets/frameworks" },
     { text: "plan.json", link: "/reference/targets/plan-json" },
   ] },
-  { text: "Checks", link: "/reference/checks/", items: [
+  { text: "Checks", items: [
+    { text: "Overview", link: "/reference/checks/" },
     { text: "Rules", link: "/reference/checks/rules" },
     { text: "Interactions", link: "/reference/checks/interactions" },
     { text: "Computed checks", link: "/reference/checks/computed" },
@@ -56,10 +58,12 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "Virtual screen reader", link: "/reference/checks/virtual-screen-reader" },
     { text: "Archetypes", link: "/reference/checks/archetypes" },
   ] },
-  { text: "Configuration", link: "/reference/configuration/", items: [
+  { text: "Configuration", items: [
+    { text: "Overview", link: "/reference/configuration/" },
     { text: "Crawler config module", link: "/reference/configuration/crawler-module" },
   ] },
-  { text: "Output files", link: "/reference/output/", items: [
+  { text: "Output files", items: [
+    { text: "Overview", link: "/reference/output/" },
     { text: "results.json", link: "/reference/output/results-json" },
     { text: "mapping.json", link: "/reference/output/mapping-json" },
     { text: "report.md", link: "/reference/output/report-md" },
@@ -69,7 +73,8 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
     { text: "License and attribution", link: "/reference/license" },
   ] },
-  { text: "Agent steps", link: "/reference/agent-steps/", items: [
+  { text: "Agent steps", items: [
+    { text: "Overview", link: "/reference/agent-steps/" },
     { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
     { text: "Writing targets", link: "/reference/agent-steps/targets" },
     { text: "Writing fixtures", link: "/reference/agent-steps/fixtures" },
@@ -87,7 +92,7 @@ const route = (link: string | undefined) => link?.replace(/\.md$/, "");
 /**
  * The API pages, as sidebar groups. TypeDoc writes `typedoc-sidebar.json` with a group for each kind of
  * declaration inside each module. These modules only hold interfaces, so that level is dropped and a module lists
- * its interfaces directly.
+ * its interfaces directly. A group is a heading that collapses, not a page.
  */
 export function apiGroups(file = join(docsRoot, "src/api/typedoc-sidebar.json")): DefaultTheme.SidebarItem[] {
   if (!existsSync(file)) throw new Error("The API pages are missing. Generate them with npm run docs:api.");
@@ -95,7 +100,6 @@ export function apiGroups(file = join(docsRoot, "src/api/typedoc-sidebar.json"))
   return open(
     modules.map((module) => ({
       text: module.text.charAt(0).toUpperCase() + module.text.slice(1),
-      link: route(module.link),
       items: (module.items ?? []).flatMap((kind) => kind.items ?? []).map((item) => ({ text: item.text, link: route(item.link) })),
     })),
   );
@@ -103,20 +107,17 @@ export function apiGroups(file = join(docsRoot, "src/api/typedoc-sidebar.json"))
 
 export const apiItems: DefaultTheme.SidebarItem[] = apiGroups();
 
-// llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
-// would otherwise list only its children.
+// llms.txt lists each page once. The site sidebars repeat the section links.
 export const llmsSidebar: DefaultTheme.SidebarItem[] = [
   { text: "Guide", items: [{ text: "What is automatica11y?", link: "/guide/" }, ...guideGroups] },
   {
     text: "Reference",
     items: [
       { text: "Reference", link: "/reference/" },
-      ...referenceGroups.map((group) =>
-        group.link ? { ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] } : group,
-      ),
+      ...referenceGroups,
     ],
   },
-  { text: "API", items: [{ text: "API", link: "/api/" }, ...apiItems.map((group) => ({ ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] }))] },
+  { text: "API", items: [{ text: "API", link: "/api/" }, ...apiItems] },
 ];
 
 /** The site sidebar, keyed by section. The release step freezes it into each archived version. */
