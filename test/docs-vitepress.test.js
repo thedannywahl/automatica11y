@@ -13,8 +13,9 @@ import { makeIo, makeTree, reportPath } from "./helpers/fixtures.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "site");
-const { latest } = docsVersions();
-const prefix = `/${latest}`;
+// docs/src is served as `current`: its own version until something is archived, then "next".
+const { current, archived } = docsVersions();
+const prefix = `/${current}`;
 const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
 /** @param {string} route */
 const outFile = (route) => (route === "/" ? "index.html" : route.endsWith("/") ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`);
@@ -79,8 +80,8 @@ function listFiles(dir, base = dir) {
 
 execFileSync(process.execPath, ["node_modules/vitepress/bin/vitepress.js", "build", "docs"], { cwd: root, stdio: "pipe" });
 writeFileSync(join(out, "CNAME"), "automatica11y.dev\n");
-// Pages are keyed by their unversioned path. Each one is read from the latest version's folder.
-const html = Object.fromEntries(pageList.map((page) => [page.out, readFileSync(join(out, latest, page.out), "utf8")]));
+// Pages are keyed by their unversioned path. Each one is read from the working copy's folder.
+const html = Object.fromEntries(pageList.map((page) => [page.out, readFileSync(join(out, current, page.out), "utf8")]));
 const { browser: available } = await findBrowser();
 const skip = available ? false : "No Chrome or Chromium found";
 
@@ -91,18 +92,19 @@ test("all documentation sources build at clean VitePress routes", () => {
     .map((name) => `docs/src/${name}`)
     .sort();
   assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/src/")).map((page) => page.source).sort(), sources);
+  const built = listFiles(out).filter((name) => name.endsWith(".html"));
+  const inArchive = (/** @type {string} */ name) => archived.some((key) => name.startsWith(`${key}/`));
   assert.deepEqual(
-    listFiles(out).filter((name) => name.endsWith(".html")).sort(),
-    [
-      ...pageList.map((page) => `${latest}/${page.out}`),
-      `${latest}/404.html`,
-      "404.html",
-      "index.html",
-      // A page's address without a version redirects to the latest version.
-      ...pageList.filter((page) => page.out !== "index.html").map((page) => page.out),
-      ...Object.keys(redirects).map((route) => outFile(route)),
-    ].sort(),
+    built.filter((name) => name.startsWith(`${current}/`)).sort(),
+    [...pageList.map((page) => `${current}/${page.out}`), `${current}/404.html`].sort(),
   );
+  assert.ok(["404.html", "index.html"].every((name) => built.includes(name)));
+  // A page's address without a version, and an old address, redirect to the latest version.
+  const unversioned = built.filter((name) => !name.startsWith(`${current}/`) && !inArchive(name) && !["404.html", "index.html"].includes(name));
+  for (const name of unversioned) assert.match(readFileSync(join(out, name), "utf8"), /http-equiv="refresh"/, `${name} redirects`);
+  if (!archived.length) {
+    assert.deepEqual(unversioned.sort(), [...pageList.filter((page) => page.out !== "index.html").map((page) => page.out), ...Object.keys(redirects).map((route) => outFile(route))].sort());
+  }
   assert.ok(readdirSync(out).includes(".nojekyll"));
   const docsWorkflow = readFileSync(join(root, ".github/workflows/docs.yml"), "utf8");
   assert.match(docsWorkflow, /workflows: \[Changesets\]/);
@@ -181,6 +183,10 @@ test("internal links resolve to built clean routes and existing sections", () =>
         assert.ok(existsSync(join(out, route.slice(1))), `${href} is a built asset`);
         continue;
       }
+      if (archived.some((key) => route === `/${key}` || route.startsWith(`/${key}/`))) {
+        assert.ok(existsSync(join(out, outFile(route))), `${page.route} links to the other version's page ${route}`);
+        continue;
+      }
       const target = outFile(route.startsWith(`${prefix}/`) || route === prefix ? route.slice(prefix.length) || "/" : route);
       assert.ok(html[target], `${page.route} links to built route ${route}`);
       if (hash) assert.ok(html[target].includes(`id="${hash}"`), `${page.route} links to existing anchor ${href}`);
@@ -191,6 +197,8 @@ test("internal links resolve to built clean routes and existing sections", () =>
 test("old page URLs redirect to built routes and keep the visitor's anchor", () => {
   for (const [from, to] of Object.entries(redirects)) {
     assert.ok(html[outFile(to)], `${from} redirects to built route ${to}`);
+    // Until the working copy is the latest version, an old address is a page of the archived latest version.
+    if (archived.length) continue;
     const text = readFileSync(join(out, outFile(from)), "utf8");
     assert.ok(text.includes(`<meta http-equiv="refresh" content="0; url=${prefix}${to}">`), `${from} refreshes to ${prefix}${to}`);
     assert.ok(text.includes(`<link rel="canonical" href="https://automatica11y.dev${prefix}${to}">`), `${from} names its canonical page`);
@@ -302,7 +310,7 @@ test("the home, quick-start, and runner pages pass the tool's accessibility chec
   for (const page of ["index.html", "guide/getting-started/cli.html", "guide/commands.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
       const cwd = makeTree();
       const { io } = makeIo({ cwd, env: process.env });
-      const code = await main(["audit", `${server.origin}/${latest}/${page}`, "--tiers", "rules,conditions"], io);
+      const code = await main(["audit", `${server.origin}/${current}/${page}`, "--tiers", "rules,conditions"], io);
       assert.equal(code, 0);
       const results = parseResults(JSON.parse(readFileSync(reportPath(cwd, "results.json"), "utf8")));
       const tiers = results.targets[0].archetypes.page.configs[0].tiers;

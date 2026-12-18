@@ -109,8 +109,21 @@ export function frozenSidebars(versions: string[]): DefaultTheme.Sidebar {
     const file = join(archiveRoot, key, "snapshot/sidebar.json");
     if (!existsSync(file)) throw new Error(`docs/archive/${key} has no snapshot/sidebar.json. Freeze it with scripts/docs-freeze.js.`);
     for (const [route, items] of Object.entries(JSON.parse(readFileSync(file, "utf8")) as Record<string, DefaultTheme.SidebarItem[]>)) {
-      frozen[`/${key}${route}`] = items;
+      frozen[`/${key}${route === "/" ? "/" : route}`] = items;
     }
+  }
+  return frozen;
+}
+
+/**
+ * The navigation each archived version had when it was frozen, keyed by version. The plugin prefixes these links
+ * with the version, and a version without an entry uses the current navigation.
+ */
+export function frozenNavs(versions: string[]): Record<string, DefaultTheme.NavItem[]> {
+  const frozen: Record<string, DefaultTheme.NavItem[]> = {};
+  for (const key of versions) {
+    const file = join(archiveRoot, key, "snapshot/nav.json");
+    if (existsSync(file)) frozen[key] = JSON.parse(readFileSync(file, "utf8"));
   }
   return frozen;
 }

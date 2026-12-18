@@ -10,9 +10,14 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner } from "vitepress-plugin-banner";
-import { frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
+import { frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
+/** The switcher shows the version being read. Its name starts with that text, so a screen reader hears what's on screen. */
+const switcher = (key: string) => ({
+  component: "VersionSwitcher",
+  props: { label: `Version: ${key === versions.latest ? `${key} (latest)` : key}` },
+});
 const description = "Test and compare the accessibility of web pages, Storybook builds, and npm component libraries.";
 const repo = "https://github.com/thedannywahl/automatica11y";
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -121,7 +126,7 @@ export default defineVersionedConfig({
     const pageDescription = pageData.description || description;
     const path = pageData.relativePath.replace(/index\.md$/, "").replace(/\.md$/, "");
     const url = `${hostname}/${path}`;
-    const isLatest = (path === versions.latest || path.startsWith(`${versions.latest}/`)) && pageData.relativePath !== "404.md";
+    const isLatest = [versions.latest, versions.current].some((key) => path === key || path.startsWith(`${key}/`)) && pageData.relativePath !== "404.md";
     const version = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
     const structuredData = JSON.stringify({
       "@context": "https://schema.org",
@@ -164,7 +169,7 @@ export default defineVersionedConfig({
     ];
   },
   transformPageData(pageData) {
-    if (pageData.relativePath === `${versions.latest}/index.md`) {
+    if ([versions.latest, versions.current].some((key) => pageData.relativePath === `${key}/index.md`)) {
       return { title: "automatica11y: Accessibility Testing and Comparison" };
     }
     return { title: `${pageData.title.replace(/\.$/, "")} - automatica11y` };
@@ -203,23 +208,33 @@ export default defineVersionedConfig({
       writeFileSync(file, redirectPage(to));
     };
     // Old page URLs go straight to the latest version of the page they became.
-    for (const [from, to] of Object.entries(redirects)) write(from, `/${versions.latest}${to}`);
     // A page's address without a version opens the latest version of that page.
     const source = versions.next ? `archive/${versions.latest}/` : "src/";
+    const latestRoutes = new Set<string>();
     for (const page of siteConfig.pages) {
       if (!page.startsWith(source) || page === `${source}index.md` || page === `${source}404.md`) continue;
       const route = `/${page.slice(source.length).replace(/\.md$/, "").replace(/(^|\/)index$/, "$1")}`;
+      latestRoutes.add(route);
       write(route, `/${versions.latest}${route}`);
+    }
+    // An old address goes to the page it became, once the latest version has that page. Until then the old
+    // address is a page of its own in the latest version, and the loop above already covers it.
+    for (const [from, to] of Object.entries(redirects)) {
+      if (!latestRoutes.has(from) && latestRoutes.has(to)) write(from, `/${versions.latest}${to}`);
     }
   },
   themeConfig: {
     search: { provider: "local" },
     siteTitle: '<span class="brand-mark" aria-hidden="true"></span><span class="brand-main">automatic</span><span class="brand-accent">a11y</span>',
-    nav: [
-      { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
-      { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
-      ...(versions.versions.length > 1 ? [{ component: "VersionSwitcher" }] : []),
-    ],
+    nav: {
+      root: [
+        { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
+        { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
+        ...(versions.versions.length > 1 ? [switcher(versions.current)] : []),
+      ],
+      // An archived version keeps the navigation it was frozen with, plus the switcher.
+      ...Object.fromEntries(Object.entries(frozenNavs(versions.archived)).map(([key, items]) => [key, [...items, switcher(key)]])),
+    },
     banner: {
       position: "nav-bottom",
       role: false,
