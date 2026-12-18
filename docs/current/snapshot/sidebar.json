@@ -1,88 +1,380 @@
 {
-  "/": [
+  "/guide/": [
     {
-      "text": "Guide",
       "items": [
         {
-          "text": "Quick Start",
-          "items": [
-            {
-              "text": "CLI",
-              "link": "/quick-start-cli"
-            },
-            {
-              "text": "CI/CD",
-              "link": "/quick-start-ci"
-            },
-            {
-              "text": "AI",
-              "link": "/quick-start-ai"
-            }
-          ]
+          "text": "Guide",
+          "link": "/guide/"
+        }
+      ]
+    },
+    {
+      "text": "Concepts",
+      "items": [
+        {
+          "text": "How it works",
+          "link": "/guide/concepts/how-it-works"
         },
         {
-          "text": "Targets",
-          "link": "/targets"
-        },
-        {
-          "text": "Site discovery",
-          "link": "/site-discovery"
-        },
-        {
-          "text": "What it checks",
-          "link": "/checks"
-        },
-        {
-          "text": "Options and exit codes",
-          "link": "/options"
-        },
-        {
-          "text": "GitHub Action",
-          "link": "/github-action"
-        },
-        {
-          "text": "Reading a report",
-          "link": "/reports"
-        },
-        {
-          "text": "JSON Schemas",
-          "link": "/specification"
-        },
-        {
-          "text": "Writing fixtures",
-          "link": "/writing-fixtures"
-        },
-        {
-          "text": "Using it with an AI agent",
-          "link": "/agents"
-        },
-        {
-          "text": "The agent steps",
-          "link": "/agent-steps",
-          "items": [
-            {
-              "text": "Fixing the setup",
-              "link": "/agent-setup"
-            },
-            {
-              "text": "Writing targets",
-              "link": "/agent-targets"
-            },
-            {
-              "text": "Discovering a site",
-              "link": "/agent-site-discovery"
-            },
-            {
-              "text": "Writing the report",
-              "link": "/agent-reporting"
-            }
-          ]
+          "text": "What a result means",
+          "link": "/guide/concepts/results"
         },
         {
           "text": "Limits",
-          "link": "/limits"
+          "link": "/guide/concepts/limits"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Get started",
+      "items": [
+        {
+          "text": "From the command line",
+          "link": "/guide/getting-started/cli"
+        },
+        {
+          "text": "In CI/CD",
+          "link": "/guide/getting-started/ci"
+        },
+        {
+          "text": "With an AI agent",
+          "link": "/guide/getting-started/ai"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Run an audit",
+      "items": [
+        {
+          "text": "Audit, compare, and doctor",
+          "link": "/guide/commands"
+        },
+        {
+          "text": "Choose targets",
+          "link": "/guide/targets"
+        },
+        {
+          "text": "Discover a site",
+          "link": "/guide/site-discovery"
+        },
+        {
+          "text": "Use the GitHub Action",
+          "link": "/guide/github-action"
+        },
+        {
+          "text": "Choose what fails the build",
+          "link": "/guide/ci-gates"
+        },
+        {
+          "text": "Read a report",
+          "link": "/guide/reports"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Fixtures",
+      "items": [
+        {
+          "text": "Write fixtures",
+          "link": "/guide/fixtures"
+        },
+        {
+          "text": "Fixture examples",
+          "link": "/guide/fixture-examples"
+        },
+        {
+          "text": "Fixture options",
+          "link": "/guide/fixture-options"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "items": [
+        {
+          "text": "Reference",
+          "link": "/reference/"
         }
       ]
+    },
+    {
+      "items": [
+        {
+          "text": "API",
+          "link": "/api/"
+        }
+      ]
+    }
+  ],
+  "/reference/": [
+    {
+      "items": [
+        {
+          "text": "Guide",
+          "link": "/guide/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "text": "Reference",
+          "link": "/reference/"
+        }
+      ]
+    },
+    {
+      "text": "Command line",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/reference/cli/"
+        },
+        {
+          "text": "Commands",
+          "link": "/reference/cli/commands"
+        },
+        {
+          "text": "Options",
+          "link": "/reference/cli/options"
+        },
+        {
+          "text": "Exit codes",
+          "link": "/reference/cli/exit-codes"
+        },
+        {
+          "text": "Environment",
+          "link": "/reference/cli/environment"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Targets and plans",
+      "items": [
+        {
+          "text": "Target syntax",
+          "link": "/reference/targets/syntax"
+        },
+        {
+          "text": "Supported frameworks",
+          "link": "/reference/targets/frameworks"
+        },
+        {
+          "text": "plan.json",
+          "link": "/reference/targets/plan-json"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Checks",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/reference/checks/"
+        },
+        {
+          "text": "Rules",
+          "link": "/reference/checks/rules"
+        },
+        {
+          "text": "Interactions",
+          "link": "/reference/checks/interactions"
+        },
+        {
+          "text": "Computed checks",
+          "link": "/reference/checks/computed"
+        },
+        {
+          "text": "Conditions",
+          "link": "/reference/checks/conditions"
+        },
+        {
+          "text": "Virtual screen reader",
+          "link": "/reference/checks/virtual-screen-reader"
+        },
+        {
+          "text": "Archetypes",
+          "link": "/reference/checks/archetypes"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Configuration",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/reference/configuration/"
+        },
+        {
+          "text": "Crawler config module",
+          "link": "/reference/configuration/crawler-module"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Output files",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/reference/output/"
+        },
+        {
+          "text": "results.json",
+          "link": "/reference/output/results-json"
+        },
+        {
+          "text": "mapping.json",
+          "link": "/reference/output/mapping-json"
+        },
+        {
+          "text": "report.md",
+          "link": "/reference/output/report-md"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Specification",
+      "items": [
+        {
+          "text": "plan.json schema",
+          "link": "/reference/specification/plan-format"
+        },
+        {
+          "text": "Configuration schema",
+          "link": "/reference/specification/config-format"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "The tool",
+      "items": [
+        {
+          "text": "GitHub Action inputs and outputs",
+          "link": "/reference/github-action"
+        },
+        {
+          "text": "ARIA-AT fixtures",
+          "link": "/reference/aria-at-fixtures"
+        },
+        {
+          "text": "License and attribution",
+          "link": "/reference/license"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Agent steps",
+      "items": [
+        {
+          "text": "Overview",
+          "link": "/reference/agent-steps/"
+        },
+        {
+          "text": "Fixing the setup",
+          "link": "/reference/agent-steps/setup"
+        },
+        {
+          "text": "Writing targets",
+          "link": "/reference/agent-steps/targets"
+        },
+        {
+          "text": "Writing fixtures",
+          "link": "/reference/agent-steps/fixtures"
+        },
+        {
+          "text": "Discovering a site",
+          "link": "/reference/agent-steps/site-discovery"
+        },
+        {
+          "text": "Writing the report",
+          "link": "/reference/agent-steps/reporting"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "items": [
+        {
+          "text": "API",
+          "link": "/api/"
+        }
+      ]
+    }
+  ],
+  "/api/": [
+    {
+      "items": [
+        {
+          "text": "Guide",
+          "link": "/guide/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "text": "Reference",
+          "link": "/reference/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "text": "API",
+          "link": "/api/"
+        }
+      ]
+    },
+    {
+      "text": "Plan",
+      "items": [
+        {
+          "text": "FailConfig",
+          "link": "/api/plan/interfaces/FailConfig"
+        },
+        {
+          "text": "MappingEntry",
+          "link": "/api/plan/interfaces/MappingEntry"
+        },
+        {
+          "text": "Plan",
+          "link": "/api/plan/interfaces/Plan"
+        },
+        {
+          "text": "PlanTarget",
+          "link": "/api/plan/interfaces/PlanTarget"
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "text": "Results",
+      "items": [
+        {
+          "text": "FailCheck",
+          "link": "/api/results/interfaces/FailCheck"
+        },
+        {
+          "text": "Results",
+          "link": "/api/results/interfaces/Results"
+        },
+        {
+          "text": "TargetResult",
+          "link": "/api/results/interfaces/TargetResult"
+        }
+      ],
+      "collapsed": false
     }
   ]
 }
