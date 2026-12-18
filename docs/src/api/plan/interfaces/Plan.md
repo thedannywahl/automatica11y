@@ -47,7 +47,7 @@ discovery?: object;
 ##### discovery.config
 
 ```ts
-config: string | null = nullableString;
+config: string | null;
 ```
 
 ##### discovery.crawl
@@ -145,7 +145,7 @@ localPackages?: object;
 #### mapping
 
 ```ts
-mapping: string | null = nullableString;
+mapping: string | null;
 ```
 
 #### maxStories
