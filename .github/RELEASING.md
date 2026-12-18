@@ -54,6 +54,10 @@ Enter prerelease mode in a reviewed PR with `npm run changeset -- pre enter next
 - **Version PR:** the policy check accepts changes inside `docs/current/`, files added under `docs/archive/<previous latest>/`, and a registry whose `latest` is the new series. A prerelease version PR may change only the registry's `next`, to its own series.
 - **llms.txt:** it documents the latest release only, and its icon is hidden on `/next/` and archived pages.
 
+## API pages
+
+The pages under `docs/src/api` are generated from the types in `tools/typedoc` and committed, so a docs build, a freeze, and the tests don't need TypeDoc. TypeDoc needs TypeScript 6 or older and the package uses 7, so the tool has its own `package.json` and lockfile. After a change to `src/schema.js`, run `npm run docs:api` and commit the result. The test workflow runs it again and fails when the committed pages differ.
+
 ## Validation and diagnostics
 
 Run `npm run lint` and `npm run test:release` with a real Chrome/Chromium browser. The release suite runs the same unfiltered tests as `npm test`, including documentation accessibility checks. CI requires zero skipped tests. Missing-browser or other skips, nonzero test exits and failing lint block releases.

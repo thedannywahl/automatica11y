@@ -45,6 +45,12 @@ jobs:
       - if: matrix.node == 26
         shell: bash
         run: npm run lint 2>&1 | tee lint-output.txt
+      - if: matrix.node == 26
+        name: Check the API pages are current
+        shell: bash
+        run: |
+          npm run docs:api
+          git diff --exit-code -- docs/src/api || { echo "::error::docs/src/api is out of date. Run npm run docs:api and commit the result."; exit 1; }
       - name: Run tests with detailed output
         shell: bash
         timeout-minutes: 32

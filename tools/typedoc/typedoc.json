@@ -1,0 +1,27 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "plugin": [
+    "typedoc-plugin-markdown",
+    "typedoc-vitepress-theme"
+  ],
+  "entryPointStrategy": "resolve",
+  "entryPoints": [
+    "entries/plan.ts",
+    "entries/results.ts"
+  ],
+  "tsconfig": "tsconfig.json",
+  "out": "../../docs/src/api",
+  "docsRoot": "../../docs/src",
+  "readme": "entries/README.md",
+  "githubPages": false,
+  "disableGit": true,
+  "disableSources": true,
+  "entryFileName": "index",
+  "hidePageHeader": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "logLevel": "Error",
+  "name": "API"
+}

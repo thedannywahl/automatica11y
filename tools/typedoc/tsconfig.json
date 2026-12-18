@@ -1,0 +1,22 @@
+{
+  "//": "Compiler options for the API reference build only. The main tsconfig (jsconfig.json) checks the code.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "../../node_modules/@types"
+    ]
+  },
+  "include": [
+    "entries/*.ts",
+    "../../src/globals.d.ts"
+  ]
+}
