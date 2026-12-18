@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { docsVersions, seriesOf } from "../docs/.vitepress/versions.js";
-import { freezeDocs } from "../scripts/docs-freeze.js";
+import { fileURLToPath } from "node:url";
+import { freezeDocs, seriesOfVersion } from "../scripts/docs-freeze.js";
 
 /** @param {Record<string, string>} files */
 function makeRoot(files) {
@@ -60,4 +62,24 @@ test("freezing refuses a bad series, an existing archive, and includes it can't 
   const ok = makeRoot({ "docs/src/index.md": "# Home\n" });
   freezeDocs({ series: "0.14", root: ok });
   assert.throws(() => freezeDocs({ series: "0.14", root: ok }), /already exists/);
+});
+
+test("a release freezes its series once and keeps the frozen version on later patches", () => {
+  assert.equal(seriesOfVersion("0.14.2"), "0.14");
+  assert.equal(seriesOfVersion("1.3.0"), "1");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "automatica11y-release-freeze-")));
+  mkdirSync(join(dir, "scripts"), { recursive: true });
+  mkdirSync(join(dir, "docs/src"), { recursive: true });
+  mkdirSync(join(dir, "docs/.vitepress/config"), { recursive: true });
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "0.14.0", type: "module" }));
+  writeFileSync(join(dir, "scripts/docs-freeze.js"), readFileSync(join(root, "scripts/docs-freeze.js"), "utf8"));
+  writeFileSync(join(dir, "docs/src/index.md"), "# Home\n");
+  writeFileSync(join(dir, "docs/.vitepress/config/sidebar.ts"), "export const sidebar = { '/guide/': [] };\n");
+  const run = () => execFileSync(process.execPath, [join(dir, "scripts/docs-freeze.js"), "--release"], { cwd: dir, encoding: "utf8" });
+  assert.match(run(), /Froze the documentation as docs\/archive\/0\.14/);
+  writeFileSync(join(dir, "docs/src/index.md"), "# Changed after the freeze\n");
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "0.14.1", type: "module" }));
+  assert.match(run(), /already exists/);
+  assert.equal(readFileSync(join(dir, "docs/archive/0.14/index.md"), "utf8"), "# Home\n");
 });

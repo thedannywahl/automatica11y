@@ -62,6 +62,10 @@ export function validateVersionDiff(changes, read, base, head) {
         ? updateEvalVersions(read(base, path), after.version)
         : updateRunnerSkillVersion(read(base, "skills/automatica11y-runner/SKILL.md"), after.version);
       assert.equal(read(head, path), expected, "Release PR may only synchronize eval versions: " + path);
+    } else if (path.startsWith("docs/archive/")) {
+      const series = after.version.split(".").slice(0, after.version.startsWith("0.") ? 2 : 1).join(".");
+      assert.equal(status, "A", "Release PR may only add a frozen documentation version.");
+      assert.ok(path.startsWith(`docs/archive/${series}/`), `Release PR may only freeze the documentation for ${series}: ${path}`);
     } else {
       assert.ok(["package.json", "package-lock.json", "CHANGELOG.md", "skills/automatica11y-runner/SKILL.md"].includes(path), "Unexpected release PR file: " + path);
     }

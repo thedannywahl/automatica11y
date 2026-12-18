@@ -73,13 +73,26 @@ export function freezeDocs({ series, root: base = root, sidebar }) {
   return target;
 }
 
+/** @param {string} version A full version such as 0.14.2. */
+export function seriesOfVersion(version) {
+  const [major, minor] = version.split(".");
+  return major === "0" ? `${major}.${minor}` : major;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const series = process.argv[2];
+  const release = process.argv[2] === "--release";
+  const series = release
+    ? seriesOfVersion(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version)
+    : process.argv[2];
   if (!series) {
-    console.error("Usage: node scripts/docs-freeze.js <series>");
+    console.error("Usage: node scripts/docs-freeze.js <series> | --release");
     process.exit(2);
   }
-  const { sidebar } = await import(pathToFileURL(join(root, "docs/.vitepress/config/sidebar.ts")).href);
-  freezeDocs({ series, sidebar });
-  console.log(`Froze the documentation as docs/archive/${series}.`);
+  if (release && existsSync(join(root, "docs/archive", series))) {
+    console.log(`docs/archive/${series} already exists, so this release keeps the frozen documentation.`);
+  } else {
+    const { sidebar } = await import(pathToFileURL(join(root, "docs/.vitepress/config/sidebar.ts")).href);
+    freezeDocs({ series, sidebar });
+    console.log(`Froze the documentation as docs/archive/${series}.`);
+  }
 }

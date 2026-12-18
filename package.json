@@ -27,7 +27,7 @@
   },
   "scripts": {
     "changeset": "changeset",
-    "changeset:version": "changeset version && node scripts/sync-release-version.js",
+    "changeset:version": "changeset version && node scripts/sync-release-version.js && node scripts/docs-freeze.js --release",
     "release": "changeset publish",
     "test": "node --test --test-concurrency=2 --test-reporter=spec test/*.test.js",
     "test:release": "npm test",

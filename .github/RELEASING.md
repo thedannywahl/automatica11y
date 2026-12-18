@@ -39,6 +39,10 @@ The standard Changesets action decides whether there are pending Changesets. Its
 
 The reserved PR identity is the same repository, branch `changeset-release/main`, author `RELEASE_ACTOR`, base main and title `chore: release packages`. Its diff may contain only version/lock/changelog/skill updates, exact generated version updates to existing eval YAML and guide-skill fixtures, and consumed Changeset deletions. The validator checks eval contents against the version-sync functions, not just a path allowlist. Never manually reuse that identity for feature changes. Keep human review on feature PRs; do not weaken repository rules to force an automatic merge.
 
+## Documentation versions
+
+`npm run changeset:version` ends with `node scripts/docs-freeze.js --release`. When the new version starts a series (`0.14` before 1.0, the major from 1.0 on) that has no `docs/archive/<series>` folder, it copies `docs/src` there with every `<<<` and `@include` written into the pages, and saves the sidebar beside them. Patch releases in a series that's already frozen change nothing. The version PR then adds that folder, and the policy check allows added files under `docs/archive/<new series>/` and nowhere else in `docs/archive`. After the merge, the newest archive is the latest documentation and `docs/src` is served as `/next/`. Freeze by hand with `npm run docs:freeze <series>` only for a repair, and never overwrite an existing archive.
+
 ## Validation and diagnostics
 
 Run `npm run lint` and `npm run test:release` with a real Chrome/Chromium browser. The release suite runs the same unfiltered tests as `npm test`, including documentation accessibility checks. CI requires zero skipped tests. Missing-browser or other skips, nonzero test exits and failing lint block releases.

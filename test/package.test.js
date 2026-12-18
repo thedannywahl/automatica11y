@@ -232,6 +232,11 @@ test("release policy permits only generated version bookkeeping", () => {
   assert.throws(() => validateVersionDiff([...changes, { status: "A", path: ".changeset/new.md" }], read, "base", "head"), /only consume/);
   const altered = (/** @type {string} */ ref, /** @type {string} */ path) => ref === "head" && path === "package.json" ? JSON.stringify({ ...manifest, version: "0.9.1", scripts: { malicious: "bad" } }) : read(ref, path);
   assert.throws(() => validateVersionDiff(changes, altered, "base", "head"), /only change the manifest version/);
+  const frozen = [...changes, { status: "A", path: "docs/archive/0.9/guide/index.md" }, { status: "A", path: "docs/archive/0.9/snapshot/sidebar.json" }];
+  validateVersionDiff(frozen, read, "base", "head");
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/archive/0.8/guide/index.md" }], read, "base", "head"), /only freeze the documentation for 0\.9/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/archive/0.9/guide/index.md" }], read, "base", "head"), /only add a frozen/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/src/index.md" }], read, "base", "head"), /Unexpected release PR file/);
 });
 
 test("release policy permits exact generated eval updates and rejects unrelated edits", () => {
