@@ -68,6 +68,9 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
     { text: "mapping.json", link: "/reference/output/mapping-json" },
     { text: "report.md", link: "/reference/output/report-md" },
   ] },
+  { text: "Specification", items: [
+    { text: "plan.json schema", link: "/reference/specification/plan-format" },
+  ] },
   { text: "The tool", items: [
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
     { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },

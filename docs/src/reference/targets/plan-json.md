@@ -2,6 +2,8 @@
 
 Every run writes `plan.json` to its output folder. It records what ran: the options, the tool versions, and how each target was resolved. `--plan` writes it and stops before anything installs or runs. `automatica11y run --plan <file>` runs a saved plan and warns if the tool versions have changed.
 
+A [JSON Schema](/reference/specification/plan-format) describes the format.
+
 ```json
 {
   "schema": 1,

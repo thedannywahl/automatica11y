@@ -9,6 +9,7 @@ import type { DefaultTheme, UserConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
+import { publishSchemas } from "../../scripts/docs-schema.js";
 import { banner, type BannerThemeConfig } from "vitepress-plugin-banner";
 import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, navSnapshot, sidebar } from "./config/sidebar.ts";
 
@@ -255,6 +256,16 @@ export default defineSiteConfig({
     for (const [from, to] of Object.entries(redirects)) {
       if (!latestRoutes.has(from) && latestRoutes.has(to)) write(from, `/${versions.latest}${to}`);
     }
+    // Each version's schemas are served from /schemas/<version>/, and again beside that version's pages.
+    publishSchemas({
+      outDir: siteConfig.outDir,
+      latest: versions.latest,
+      folders: {
+        ...(versions.next ? { next: "src" } : {}),
+        [versions.latest]: versions.latestDir,
+        ...Object.fromEntries(versions.archived.map((key) => [key, `archive/${key}`])),
+      },
+    });
   },
   themeConfig: {
     search: { provider: "local" },

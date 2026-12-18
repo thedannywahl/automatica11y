@@ -38,6 +38,7 @@ const documented = [
   { source: "docs/src/guide/fixture-examples.md", route: "/guide/fixture-examples" },
   { source: "docs/src/guide/fixture-options.md", route: "/guide/fixture-options" },
   { source: "docs/src/guide/github-action.md", route: "/guide/github-action" },
+  { source: "docs/src/reference/specification/plan-format.md", route: "/reference/specification/plan-format" },
   { source: "docs/src/guide/reports.md", route: "/guide/reports" },
   { source: "docs/src/guide/concepts/how-it-works.md", route: "/guide/concepts/how-it-works" },
   { source: "docs/src/guide/concepts/results.md", route: "/guide/concepts/results" },
@@ -190,7 +191,7 @@ test("internal links resolve to built clean routes and existing sections", () =>
         continue;
       }
       assert.doesNotMatch(href, /\.md(?:#|$)/, `${page.route} does not link to Markdown`);
-      if (/^\/(?:assets|fonts)\//.test(route) || /\.(?:svg|png|ico|woff2|css|js|txt)$/i.test(route)) {
+      if (/^\/(?:assets|fonts)\//.test(route) || /\.(?:svg|png|ico|woff2|css|js|txt|json)$/i.test(route)) {
         assert.ok(existsSync(join(out, route.slice(1))), `${href} is a built asset`);
         continue;
       }

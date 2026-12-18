@@ -20,6 +20,10 @@ Look up commands, options, checks, and agent steps. For tasks and explanations, 
 - [mapping.json](/reference/output/mapping-json) documents the fixture mapping you can edit and pass back.
 - [report.md](/reference/output/report-md) describes the report's sections.
 
+## Specification
+
+- [plan.json schema](/reference/specification/plan-format) is the versioned JSON Schema for `plan.json`, with a download and the address each version is published at.
+
 ## The tool
 
 - [Command line](/reference/cli/) covers every command, every option with its configuration key, the exit codes, and the Node and browser requirements.

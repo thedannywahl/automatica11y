@@ -54,6 +54,10 @@ Enter prerelease mode in a reviewed PR with `npm run changeset -- pre enter next
 - **Version PR:** the policy check accepts changes inside `docs/current/`, files added under `docs/archive/<previous latest>/`, and a registry whose `latest` is the new series. A prerelease version PR may change only the registry's `next`, to its own series.
 - **llms.txt:** it documents the latest release only, and its icon is hidden on `/next/` and archived pages.
 
+## Plan schema
+
+`docs/src/reference/specification/plan.schema.json` is the JSON Schema for `plan.json`, generated from the valibot schema in `src/schema.js` and committed. After a change to `PlanSchema`, run `npm run docs:schema` and commit the result. A test fails when the committed file differs from the code. A freeze copies the file with the rest of `docs/src`, and the page embeds it with `<<<`, so each documentation version keeps the schema its release shipped. The docs build publishes every version's copy at `/schemas/<series>/plan.schema.json`, the latest at `/schemas/plan.schema.json`, and the preview at `/schemas/next/plan.schema.json`. Each published copy gets an `$id` with its own address.
+
 ## API pages
 
 The pages under `docs/src/api` are generated from the types in `tools/typedoc` and committed, so a docs build, a freeze, and the tests don't need TypeDoc. TypeDoc needs TypeScript 6 or older and the package uses 7, so the tool has its own `package.json` and lockfile. After a change to `src/schema.js`, run `npm run docs:api` and commit the result. The test workflow runs it again and fails when the committed pages differ.
