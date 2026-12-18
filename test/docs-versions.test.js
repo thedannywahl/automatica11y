@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { docsVersions, readRegistry, seriesOf } from "../docs/.vitepress/versions.js";
-import { freezeDocs, promoteDocs, startPreview } from "../scripts/docs-freeze.js";
+import { freezeDocs, promoteDocs, releaseDocs, startPreview } from "../scripts/docs-freeze.js";
 
 /** @param {Record<string, string>} files */
 function makeRoot(files) {
@@ -103,4 +103,15 @@ test("a series can't be frozen from another series' preview, and a preview needs
   assert.equal(readRegistry(join(root, "docs")).next, "0.14");
   assert.throws(() => startPreview({ series: "0.15", root }), /already exists/);
   assert.throws(() => startPreview({ series: "0.12", root: makeDocs() }), /already released/);
+});
+
+test("a prerelease previews its series and a stable release promotes it", () => {
+  const root = makeDocs();
+  assert.match(releaseDocs({ version: "0.14.0-rc.1", root }), /preview of 0\.14/);
+  assert.equal(readRegistry(join(root, "docs")).next, "0.14");
+  assert.equal(readFileSync(join(root, "docs/current/index.md"), "utf8"), "# 0.13\n", "a prerelease leaves the latest release alone");
+  assert.match(releaseDocs({ version: "0.14.0-rc.2", root }), /stays published/);
+  assert.match(releaseDocs({ version: "0.13.5-rc.1", root: makeDocs() }), /already released/);
+  assert.match(releaseDocs({ version: "0.14.0", root }), /Froze docs\/src as docs\/current \(0\.14\)/);
+  assert.equal(readRegistry(join(root, "docs")).next, undefined);
 });

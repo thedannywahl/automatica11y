@@ -108,6 +108,24 @@ export function promoteDocs({ series, root: base = root, sidebar, nav }) {
 }
 
 /**
+ * What a release of this package version does to the documentation. A prerelease (`0.14.0-rc.1`) previews its series
+ * at /next/ and leaves the latest release alone. A stable version promotes its series.
+ * @param {{ version: string, root?: string, sidebar?: unknown, nav?: unknown }} options
+ * @returns {string} What happened.
+ */
+export function releaseDocs({ version, root: base = root, sidebar, nav }) {
+  const [core, prerelease] = version.split("-");
+  const series = seriesOf(core);
+  if (!prerelease) return promoteDocs({ series, root: base, sidebar, nav });
+  const docs = join(base, "docs");
+  const registry = readRegistry(docs);
+  if (registry.versions.includes(series)) return `${version} is a prerelease of ${series}, which is already released, so the documentation stays as it is.`;
+  if (registry.next === series) return `docs/src stays published at /next/ as the preview of ${series}.`;
+  writeRegistry({ ...registry, next: series }, docs);
+  return `docs/src is now published at /next/ as the preview of ${series}.`;
+}
+
+/**
  * Start a preview: from now on docs/src is published at /next/.
  * @param {{ series: string, root?: string }} options
  */
@@ -128,7 +146,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`docs/src is now published at /next/ as the preview of ${value}.`);
   } else if (mode === "--release" || mode === "--snapshot") {
     const { sidebar, navSnapshot } = await import(pathToFileURL(join(root, "docs/.vitepress/config/sidebar.ts")).href);
-    const series = mode === "--release" ? seriesOf(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version) : readRegistry(join(root, "docs")).latest;
+    const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+    if (mode === "--release") {
+      console.log(releaseDocs({ version, sidebar, nav: navSnapshot }));
+      process.exit(0);
+    }
+    const series = readRegistry(join(root, "docs")).latest;
     if (mode === "--snapshot" && readRegistry(join(root, "docs")).next) {
       console.error("A preview is in progress, so docs/src isn't the latest release. Edit docs/current directly.");
       process.exit(1);
