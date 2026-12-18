@@ -1,0 +1,127 @@
+# <span class="brand-mark" aria-hidden="true"></span><span class="brand-main">automatic</span><span class="brand-accent">a11y</span>
+
+> Accessibility testing,<br>with evidence.
+
+Test web pages, Storybook builds, and npm components. Compare results side by side, then inspect what each engine found.
+
+## Table of Contents
+
+- [What is automatica11y?](/guide.md)
+
+### Concepts
+
+- [How it works](/guide/concepts/how-it-works.md)
+- [What a result means](/guide/concepts/results.md)
+- [Limits](/guide/concepts/limits.md)
+
+### Get started
+
+- [CLI Quick Start](/guide/getting-started/cli.md)
+- [CI/CD](/guide/getting-started/ci.md)
+- [AI](/guide/getting-started/ai.md)
+
+### Run an audit
+
+- [Commands](/guide/commands.md)
+- [Choose targets](/guide/targets.md)
+- [Auditing a site](/guide/site-discovery.md)
+- [GitHub Action](/guide/github-action.md)
+- [Choose what fails the build](/guide/ci-gates.md)
+- [Reading a report](/guide/reports.md)
+
+### Fixtures
+
+- [Write fixtures](/guide/fixtures.md)
+- [Fixture examples](/guide/fixture-examples.md)
+- [Fixture options](/guide/fixture-options.md)
+
+- [Reference](/reference.md)
+
+- [API](/api.md)
+
+- [What is automatica11y?](/guide.md)
+
+- [Reference](/reference.md)
+
+### Command line
+
+- [Command line](/reference/cli.md)
+- [Commands](/reference/cli/commands.md)
+- [Options](/reference/cli/options.md)
+- [Exit codes](/reference/cli/exit-codes.md)
+- [Environment](/reference/cli/environment.md)
+
+### Targets and plans
+
+- [Target syntax](/reference/targets/syntax.md)
+- [Supported frameworks](/reference/targets/frameworks.md)
+- [plan.json](/reference/targets/plan-json.md)
+
+### Checks
+
+- [What it checks](/reference/checks.md)
+- [Rules](/reference/checks/rules.md)
+- [Interactions](/reference/checks/interactions.md)
+- [Computed checks](/reference/checks/computed.md)
+- [Conditions](/reference/checks/conditions.md)
+- [Virtual screen reader](/reference/checks/virtual-screen-reader.md)
+- [Archetypes](/reference/checks/archetypes.md)
+
+### Configuration
+
+- [Configuration file](/reference/configuration.md)
+- [Crawler config module](/reference/configuration/crawler-module.md)
+
+### Output files
+
+- [Output files](/reference/output.md)
+- [results.json](/reference/output/results-json.md)
+- [mapping.json](/reference/output/mapping-json.md)
+- [report.md](/reference/output/report-md.md)
+
+### Specification
+
+- [plan.json schema](/reference/specification/plan-format.md)
+- [Configuration schema](/reference/specification/config-format.md)
+
+### The tool
+
+- [GitHub Action inputs and outputs](/reference/github-action.md)
+- [ARIA-AT-informed fixtures and manual follow-up](/reference/aria-at-fixtures.md)
+- [License and attribution](/reference/license.md)
+
+### Agent steps
+
+- [automatica11y runner](/reference/agent-steps.md)
+- [Fixing the setup](/reference/agent-steps/setup.md)
+- [Writing targets](/reference/agent-steps/targets.md)
+- [Writing fixtures](/reference/agent-steps/fixtures.md)
+- [Discovering a site](/reference/agent-steps/site-discovery.md)
+- [Writing the report](/reference/agent-steps/reporting.md)
+
+- [API](/api.md)
+
+- [What is automatica11y?](/guide.md)
+
+- [Reference](/reference.md)
+
+- [API](/api.md)
+
+### Plan
+
+- [Interface: FailConfig](/api/plan/interfaces/FailConfig.md)
+- [Interface: MappingEntry](/api/plan/interfaces/MappingEntry.md)
+- [Interface: Plan](/api/plan/interfaces/Plan.md)
+- [Interface: PlanTarget](/api/plan/interfaces/PlanTarget.md)
+
+### Results
+
+- [Interface: FailCheck](/api/results/interfaces/FailCheck.md)
+- [Interface: Results](/api/results/interfaces/Results.md)
+- [Interface: TargetResult](/api/results/interfaces/TargetResult.md)
+
+### Other
+
+- [Page not found](/404.md)
+- [plan](/api/plan.md)
+- [results](/api/results.md)
