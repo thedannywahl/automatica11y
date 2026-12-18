@@ -8,6 +8,13 @@ Look up commands, options, checks, and agent steps. For tasks and explanations, 
 - [Supported frameworks](/reference/targets/frameworks) shows how a package is matched to a framework.
 - [plan.json](/reference/targets/plan-json) documents the plan every run writes.
 
+## Output
+
+- [Output files](/reference/output/) lists what a run writes.
+- [results.json](/reference/output/results-json) documents every field behind the report.
+- [mapping.json](/reference/output/mapping-json) documents the fixture mapping you can edit and pass back.
+- [report.md](/reference/output/report-md) describes the report's sections.
+
 ## The tool
 
 - [Command line](/reference/cli/) covers every command, every option with its configuration key, the exit codes, and the Node and browser requirements.
