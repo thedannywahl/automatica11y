@@ -214,9 +214,9 @@ button:focus-visible,
   max-width: 36rem;
 }
 
-.VPHero .actions a[href$="quick-start-cli"]::before,
-.VPHero .actions a[href$="quick-start-ci"]::before,
-.VPHero .actions a[href$="quick-start-ai"]::before {
+.VPHero .actions a[href$="getting-started/cli"]::before,
+.VPHero .actions a[href$="getting-started/ci"]::before,
+.VPHero .actions a[href$="getting-started/ai"]::before {
   content: "";
   display: inline-block;
   width: 1em;
@@ -226,15 +226,15 @@ button:focus-visible,
   background: currentColor;
 }
 
-.VPHero .actions a[href$="quick-start-cli"]::before {
+.VPHero .actions a[href$="getting-started/cli"]::before {
   mask: var(--instui-icon-terminal) center / contain no-repeat;
 }
 
-.VPHero .actions a[href$="quick-start-ci"]::before {
+.VPHero .actions a[href$="getting-started/ci"]::before {
   mask: var(--instui-icon-githubactions) center / contain no-repeat;
 }
 
-.VPHero .actions a[href$="quick-start-ai"]::before {
+.VPHero .actions a[href$="getting-started/ai"]::before {
   mask: var(--instui-icon-igniteai-logo) center / contain no-repeat;
 }
 
@@ -383,4 +383,114 @@ button:focus-visible,
       color: var(--instui-component-text-ai-color);
     }
   }
+}
+
+.VPSidebar .group:has(.VPSidebarItem.level-0.collapsible) {
+  border-top: 0 none;
+}
+
+.VPSidebarItem .text::first-letter {
+  text-transform: capitalize;
+}
+
+.VPSidebarItem.level-0.level-0 {
+  padding-bottom: 0.625rem;
+}
+
+.VPSidebarItem.level-0>.items>li>.VPSidebarItem.level-1.is-link:only-child>.item>.link>.text {
+  font-weight: 700 !important;
+}
+
+.VPSidebarItem.level-2 .text::first-letter {
+  text-transform: none;
+}
+
+/*
+ * The banner's soft variant expects a pale tint behind its coloured label. The theme maps every --vp-c-*-soft colour
+ * to a solid InstUI background (dark amber in dark mode), which leaves the label too little contrast. Mix a tint from
+ * the rule's own colour and the page background instead. Solid banners keep the palette as it is.
+ */
+@scope (.VPBanner) {
+  :scope.VPBanner {
+    background-color: var(--vp-nav-bg-color);
+
+    >.content.soft {
+      --vp-banner-background: color-mix(in srgb, var(--vp-banner-color, var(--vp-c-text-1)) 16%, var(--vp-c-bg));
+    }
+  }
+}
+
+/*
+ * The version switcher ships a git-branch icon, which says little about release versions. The "Version: 0.13" text
+ * already names the control, so hide the icon in the desktop menu and the mobile menu.
+ */
+.VPVersionSwitcher .vpi-versioning,
+.VPScreenVersionSwitcher .vpi-versioning {
+  display: none;
+}
+
+/* llms.txt documents the latest release only, so its link is hidden on a preview or an archived version. */
+.Layout:has(.VPBanner > .content[data-banner-id="next"], .VPBanner > .content[data-banner-id="archive"]) .VPSocialLinks li:has(a[href$="/llms.txt"]) {
+  display: none;
+}
+
+details {
+  margin-top: 1.25rem;
+}
+
+a[href$=".schema.json"],
+.preview-not-found-link,
+summary {
+  text-decoration: none;
+  padding: 0.1875rem 1rem;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 1rem;
+  color: var(--vp-c-brand-1);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+
+a[href$=".schema.json"],
+summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 0.3rem solid transparent;
+  border-bottom: 0.3rem solid transparent;
+  border-left: 0.4rem solid currentColor;
+  content: "";
+  transition: transform 0.25s;
+}
+
+a[href$=".schema.json"]::before {
+  content: "";
+  width: 1.25em;
+  height: 1.25em;
+  flex: 0 0 auto;
+  background-color: currentColor;
+  mask: url("./download.svg") center / contain no-repeat;
+}
+
+details[open]>summary::before {
+  transform: rotate(90deg);
+}
+
+summary:hover {
+  border-color: var(--vp-c-brand-2);
+  color: var(--vp-c-brand-2);
 }

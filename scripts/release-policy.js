@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { updateEvalVersions, updateRunnerSkillVersion } from "./sync-release-version.js";
 
 const releaseTitle = "chore: release packages";
+const registry = "docs/.vitepress/versions.json";
 const runtimeFields = ["name", "version", "description", "license", "type", "main", "module", "types", "exports", "imports", "bin", "files", "engines", "dependencies", "optionalDependencies", "peerDependencies", "peerDependenciesMeta", "overrides", "publishConfig", "sideEffects"];
 
 /** @param {Record<string, unknown>} manifest */
@@ -50,18 +51,45 @@ export function validateTestSummary(output) {
 export function validateVersionDiff(changes, read, base, head) {
   const before = JSON.parse(read(base, "package.json"));
   const after = JSON.parse(read(head, "package.json"));
-  assert.match(after.version, /^\d+\.\d+\.\d+$/, "Release version must be stable semver.");
+  assert.match(after.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?$/, "Release version must be semver, with at most a prerelease tag.");
+  const prerelease = after.version.includes("-");
   assert.notEqual(before.version, after.version, "Release PR must bump the version.");
   assert.deepEqual({ ...before, version: after.version }, after, "Release PR may only change the manifest version.");
   for (const { status, path } of changes) {
     if (/^\.changeset\/(?!README\.md$)[^/]+\.md$/.test(path)) {
       assert.equal(status, "D", "Release PR may only consume Changesets.");
+    } else if (path === ".changeset/pre.json") {
+      // Entering or leaving prerelease mode, and each prerelease, record their state here.
+      assert.ok(["A", "M", "D"].includes(status), "Unexpected change to the prerelease state.");
+      if (status !== "D") assert.ok(["pre", "exit"].includes(JSON.parse(read(head, path)).mode), "Prerelease state must be in pre or exit mode.");
     } else if (/^evals\/.+\/(?:[^/]+\.yaml|guide-skill\.md)$/.test(path)) {
       assert.equal(status, "M", "Release PR may only modify existing eval version fixtures.");
       const expected = path.endsWith(".yaml")
         ? updateEvalVersions(read(base, path), after.version)
         : updateRunnerSkillVersion(read(base, "skills/automatica11y-runner/SKILL.md"), after.version);
       assert.equal(read(head, path), expected, "Release PR may only synchronize eval versions: " + path);
+    } else if (path.startsWith("docs/archive/")) {
+      // Promoting a series moves the previous latest release into the archive, and nothing else goes there.
+      assert.ok(!prerelease, "A prerelease must not archive documentation.");
+      const previous = JSON.parse(read(base, registry)).latest;
+      assert.equal(status, "A", "Release PR may only add a frozen documentation version.");
+      assert.ok(path.startsWith(`docs/archive/${previous}/`), `Release PR may only archive the documentation for ${previous}: ${path}`);
+    } else if (path.startsWith("docs/current/")) {
+      // The latest release's frozen documentation is replaced as a whole, so any change inside it can occur.
+      assert.ok(!prerelease, "A prerelease must not change the latest documentation.");
+      assert.ok(["A", "M", "D"].includes(status), "Unexpected change to the frozen documentation: " + path);
+    } else if (path === registry) {
+      assert.equal(status, "M", "Release PR may only modify the documentation version registry.");
+      const series = after.version.split("-")[0].split(".").slice(0, after.version.startsWith("0.") ? 2 : 1).join(".");
+      const [was, now] = [JSON.parse(read(base, registry)), JSON.parse(read(head, registry))];
+      // A prerelease previews its series and leaves the latest release alone. A stable release may promote its series.
+      if (prerelease) {
+        assert.equal(now.latest, was.latest, "A prerelease must not change the latest documentation.");
+        assert.ok(now.next === was.next || now.next === series, `A prerelease may only preview ${series}.`);
+      } else {
+        assert.ok(now.latest === was.latest || now.latest === series, `The documentation registry's latest release must be ${series}.`);
+        assert.ok(now.next === was.next || now.next === undefined, "A stable release may only end the preview.");
+      }
     } else {
       assert.ok(["package.json", "package-lock.json", "CHANGELOG.md", "skills/automatica11y-runner/SKILL.md"].includes(path), "Unexpected release PR file: " + path);
     }

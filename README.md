@@ -9,7 +9,7 @@ automatica11y helps answer two questions:
 - How accessible is this? (`audit`)
 - How do these compare? (`compare`)
 
-For a whole-site request, use opt-in [sitemap or rendered-link discovery](docs/site-discovery.md), including trusted authentication hooks:
+For a whole-site request, use opt-in [sitemap or rendered-link discovery](docs/src/guide/site-discovery.md), including trusted authentication hooks:
 
 ```bash
 automatica11y audit https://example.com/docs/ --crawl
@@ -41,7 +41,7 @@ For a local package, map its name to the built output:
 automatica11y ci ui=npm:@scope/ui --local-package @scope/ui=./packages/ui/dist
 ```
 
-Or use the [GitHub Action](docs/github-action.md) on an Ubuntu runner after building your site:
+Or use the [GitHub Action](docs/src/guide/github-action.md) on an Ubuntu runner after building your site:
 
 ```yaml
 - uses: thedannywahl/automatica11y@main

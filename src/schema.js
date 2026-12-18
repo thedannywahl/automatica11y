@@ -73,42 +73,50 @@ export const FailConfigSchema = v.object({
   ibm: v.nullable(v.picklist(TOOLKIT_LEVELS)),
 });
 
-export const PlanSchema = v.object({
-  schema: v.literal(1),
-  createdAt: v.string(),
-  command: v.picklist(["audit", "compare"]),
+/**
+ * Adds the text a published JSON Schema shows beside a field.
+ * @template {v.GenericSchema} T
+ * @param {string} text
+ * @param {T} schema
+ */
+const described = (text, schema) => v.pipe(schema, v.description(text));
+
+export const PlanSchema = v.pipe(v.object({
+  schema: described("The plan format version. Always 1.", v.literal(1)),
+  createdAt: described("When the plan was written, as an ISO 8601 timestamp.", v.string()),
+  command: described("The command the plan runs. A ci run with one target is an audit, and with several it is a compare.", v.picklist(["audit", "compare"])),
   options: v.object({
-    wcag: v.picklist(WCAG_VERSIONS),
-    level: v.picklist(LEVELS),
-    tiers: v.array(v.picklist(TIERS)),
-    engines: v.array(v.picklist(ENGINES)),
-    libA11y: v.array(v.picklist(LIB_A11Y)),
-    archetypes: v.nullable(v.array(v.picklist(ARCHETYPES))),
-    mapping: nullableString,
-    localPackages: v.optional(v.record(v.string(), v.string())),
-    maxStories: v.pipe(v.number(), v.integer(), v.minValue(1)),
-    discovery: v.optional(v.object({
-      crawl: v.boolean(),
-      sitemaps: v.array(v.string()),
-      maxPages: v.pipe(v.number(), v.integer(), v.minValue(1)),
-      maxDepth: v.pipe(v.number(), v.integer(), v.minValue(0)),
-      delay: v.pipe(v.number(), v.minValue(0)),
-      scope: v.picklist(["subtree", "origin"]),
-      ignoreRobots: v.boolean(),
-      config: nullableString,
-    })),
+    wcag: described("The WCAG version to test against.", v.picklist(WCAG_VERSIONS)),
+    level: described("The WCAG conformance level to test against.", v.picklist(LEVELS)),
+    tiers: described("The check tiers that run.", v.array(v.picklist(TIERS))),
+    engines: described("The rule engines that run. Their findings stay separate.", v.array(v.picklist(ENGINES))),
+    libA11y: described("Whether a library's opt-in accessibility features are on, off, or both.", v.array(v.picklist(LIB_A11Y))),
+    archetypes: described("The component archetypes to limit the run to, or null for all of them.", v.nullable(v.array(v.picklist(ARCHETYPES)))),
+    mapping: described("The path of the mapping file, or null.", nullableString),
+    localPackages: v.optional(described("Package names mapped to local paths. Present when a run uses local packages.", v.record(v.string(), v.string()))),
+    maxStories: described("The most Storybook stories a target runs.", v.pipe(v.number(), v.integer(), v.minValue(1))),
+    discovery: v.optional(described("Site discovery settings. Present for site targets.", v.object({
+      crawl: described("Whether to follow links from the start page.", v.boolean()),
+      sitemaps: described("Sitemap URLs to read.", v.array(v.string())),
+      maxPages: described("The most pages to test.", v.pipe(v.number(), v.integer(), v.minValue(1))),
+      maxDepth: described("The most links to follow from the start page.", v.pipe(v.number(), v.integer(), v.minValue(0))),
+      delay: described("Seconds to wait between page requests.", v.pipe(v.number(), v.minValue(0))),
+      scope: described("Whether discovery stays under the start page's path (subtree) or covers its whole origin.", v.picklist(["subtree", "origin"])),
+      ignoreRobots: described("Whether robots.txt is ignored.", v.boolean()),
+      config: described("The path of the crawler config module, or null.", nullableString),
+    }))),
     /** Build fixtures from a package's parts when none is authored. A plan saved before this existed generates. */
-    generate: v.optional(v.boolean(), true),
+    generate: v.optional(described("Build fixtures from a package's parts when none is authored. A plan saved before this option existed generates.", v.boolean()), true),
     /** Capture annotated screenshots for rule violations. */
-    screenshots: v.optional(v.boolean(), false),
-    allowOldBrowser: v.optional(v.boolean(), false),
-    out: v.string(),
-    fail: v.nullable(FailConfigSchema),
-    policy: v.optional(v.object({ incomplete: v.boolean(), review: v.boolean(), checks: v.boolean() }), { incomplete: false, review: false, checks: false }),
+    screenshots: v.optional(described("Capture annotated screenshots for rule violations.", v.boolean()), false),
+    allowOldBrowser: v.optional(described("Allow a browser older than the supported minimum.", v.boolean()), false),
+    out: described("The output folder.", v.string()),
+    fail: described("The thresholds that fail the run, or null when none is set.", v.nullable(FailConfigSchema)),
+    policy: v.optional(described("Whether incomplete results, review items, and failed checks fail the run.", v.object({ incomplete: v.boolean(), review: v.boolean(), checks: v.boolean() })), { incomplete: false, review: false, checks: false }),
   }),
-  tools: v.record(v.string(), nullableString),
-  targets: v.array(TargetSchema),
-});
+  tools: described("The versions the run used. A value is null when it was not resolved.", v.record(v.string(), nullableString)),
+  targets: described("One entry per target.", v.array(TargetSchema)),
+}), v.title("automatica11y plan"), v.description("What `automatica11y --plan` writes to plan.json and `automatica11y run --plan` reads back."));
 
 /**
  * Parse a plan. Throws an Error with a readable summary when the plan is invalid.

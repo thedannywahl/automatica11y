@@ -64,6 +64,10 @@ command_mocks:
         stdout: "0.9.0\\n"
 `;
   assert.match(updateEvalVersions(suite, "0.10.0"), /stdout: "0\.10\.0\\n"/);
+  // A prerelease's fixture is replaced by the next one, so prereleases can follow each other.
+  const prerelease = updateEvalVersions(suite, "0.10.0-next.0");
+  assert.match(prerelease, /stdout: "0\.10\.0-next\.0\\n"/);
+  assert.match(updateEvalVersions(prerelease, "0.10.0-next.1"), /stdout: "0\.10\.0-next\.1\\n"/);
   assert.match(updateEvalVersions(suite.replace('"--yes", ', '"--yes", "--prefer-online", '), "0.10.0"), /stdout: "0\.10\.0\\n"/);
 
   const versionError = `id: runner-preflight-version-error
@@ -232,6 +236,33 @@ test("release policy permits only generated version bookkeeping", () => {
   assert.throws(() => validateVersionDiff([...changes, { status: "A", path: ".changeset/new.md" }], read, "base", "head"), /only consume/);
   const altered = (/** @type {string} */ ref, /** @type {string} */ path) => ref === "head" && path === "package.json" ? JSON.stringify({ ...manifest, version: "0.9.1", scripts: { malicious: "bad" } }) : read(ref, path);
   assert.throws(() => validateVersionDiff(changes, altered, "base", "head"), /only change the manifest version/);
+  // Promoting a new series moves the old latest into the archive and replaces docs/current.
+  const registryBefore = JSON.stringify({ latest: "0.8", next: "0.9", versions: ["0.8"] });
+  const registryAfter = JSON.stringify({ latest: "0.9", versions: ["0.9", "0.8"] });
+  const withRegistry = (/** @type {string} */ ref, /** @type {string} */ path) => path === "docs/.vitepress/versions.json" ? (ref === "base" ? registryBefore : registryAfter) : read(ref, path);
+  const promoted = [...changes, { status: "M", path: "docs/.vitepress/versions.json" }, { status: "A", path: "docs/archive/0.8/index.md" }, { status: "D", path: "docs/current/old.md" }, { status: "A", path: "docs/current/index.md" }];
+  validateVersionDiff(promoted, withRegistry, "base", "head");
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/archive/0.7/index.md" }], withRegistry, "base", "head"), /only archive the documentation for 0\.8/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/archive/0.8/index.md" }], withRegistry, "base", "head"), /only add a frozen/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/src/index.md" }], withRegistry, "base", "head"), /Unexpected release PR file/);
+  const wrongLatest = (/** @type {string} */ ref, /** @type {string} */ path) => ref === "head" && path === "docs/.vitepress/versions.json" ? JSON.stringify({ latest: "0.5", versions: ["0.5"] }) : withRegistry(ref, path);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/.vitepress/versions.json" }], wrongLatest, "base", "head"), /latest release must be 0\.9/);
+  // A prerelease previews its series, leaves the latest release alone, and may record prerelease state.
+  const pre = (/** @type {string} */ ref, /** @type {string} */ path) => {
+    if (path === "package.json" && ref === "head") return JSON.stringify({ ...manifest, version: "0.9.0-next.0" });
+    if (path === "package-lock.json" && ref === "head") return JSON.stringify({ version: "0.9.0-next.0", packages: { "": { ...manifest, version: "0.9.0-next.0" } } });
+    if (path === "skills/automatica11y-runner/SKILL.md" && ref === "head") return updateRunnerSkillVersion(skill, "0.9.0-next.0");
+    if (path === "docs/.vitepress/versions.json") return ref === "base" ? JSON.stringify({ latest: "0.8", versions: ["0.8"] }) : JSON.stringify({ latest: "0.8", next: "0.9", versions: ["0.8"] });
+    if (path === ".changeset/pre.json") return JSON.stringify({ mode: "pre", tag: "next" });
+    return read(ref, path);
+  };
+  const preChanges = [...changes, { status: "M", path: "docs/.vitepress/versions.json" }, { status: "A", path: ".changeset/pre.json" }];
+  validateVersionDiff(preChanges, pre, "base", "head");
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/current/new.md" }], pre, "base", "head"), /prerelease must not change the latest/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/archive/0.8/index.md" }], pre, "base", "head"), /prerelease must not archive/);
+  const badPre = (/** @type {string} */ ref, /** @type {string} */ path) => path === ".changeset/pre.json" ? JSON.stringify({ mode: "other" }) : pre(ref, path);
+  assert.throws(() => validateVersionDiff(preChanges, badPre, "base", "head"), /pre or exit mode/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/.vitepress/versions.json" }], (ref, path) => ref === "head" && path === "docs/.vitepress/versions.json" ? JSON.stringify({ latest: "0.9", versions: ["0.9", "0.8"] }) : pre(ref, path), "base", "head"), /must not change the latest/);
 });
 
 test("release policy permits exact generated eval updates and rejects unrelated edits", () => {
@@ -273,7 +304,11 @@ test("docs deploy only trusted released commits or explicit manual sources", () 
   assert.throws(() => validateDocsRequest({ ...request, tag: "v0.9.1" }, sha), /released version/);
   assert.equal(validateManualSource("main"), "main");
   assert.equal(validateManualSource("v0.9.0"), "v0.9.0");
-  for (const source of ["feature", "fork/main", "v0.9.0-rc.1", "main\nmalicious"]) assert.throws(() => validateManualSource(source), /Manual docs source/);
+  assert.equal(validateManualSource("v0.9.0-next.1"), "v0.9.0-next.1");
+  const prerelease = { sha, version: "0.9.0-next.1", tag: "v0.9.0-next.1" };
+  assert.deepEqual(validateDocsRequest(prerelease, sha), prerelease);
+  assert.throws(() => validateDocsRequest({ ...prerelease, version: "0.9.0-", tag: "v0.9.0-" }, sha));
+  for (const source of ["feature", "fork/main", "v0.9.0-", "v0.9.0-rc 1", "main\nmalicious"]) assert.throws(() => validateManualSource(source), /Manual docs source/);
   const workflow = parse(readFileSync(join(root, ".github/workflows/docs.yml"), "utf8"));
   assert.equal(workflow.on.push, undefined);
   assert.deepEqual(workflow.on.workflow_run.workflows, ["Changesets"]);
@@ -434,7 +469,9 @@ test("every dependency the code imports is a real dependency", () => {
 
 test("the docs document every flag, every exit code, and the skill install, and the README says what the tool won't do", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
-  const docs = readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => readFileSync(join(root, "docs", name), "utf8")).join("\n");
+  /** @param {string} dir @returns {string[]} */
+  const docFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.name === "node_modules" || entry.name === ".vitepress" ? [] : entry.isDirectory() ? docFiles(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : []);
+  const docs = docFiles(join(root, "docs/src")).map((file) => readFileSync(file, "utf8")).join("\n");
   const common = readFileSync(join(root, "src/commands/common.js"), "utf8");
   const defs = /OPTION_DEFS = [^{]*\{([\s\S]*?)\n\}\);/.exec(common)[1];
   const flags = [...defs.matchAll(/^\s*"?([a-z0-9-]+)"?: \{/gm)].map((m) => m[1]).filter((f) => f !== "help");

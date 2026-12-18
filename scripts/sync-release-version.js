@@ -51,7 +51,7 @@ export function updateEvalVersions(source, version) {
       && record.args.at(-1) === "--version"
       && record.args.includes("automatica11y@latest")
       && typeof record.stdout === "string"
-      && /^\d+\.\d+\.\d+\n$/.test(record.stdout)
+      && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?\n$/.test(record.stdout)
       && record.stdout !== `${version}\n`) {
       editScalar([...path, "stdout"], `${version}\n`);
     }
