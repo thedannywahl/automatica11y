@@ -1,0 +1,89 @@
+import type { DefaultTheme } from "vitepress";
+
+export const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
+
+// Setting `collapsed` makes a group collapsible. Groups start open so the whole section is visible.
+const open = (groups: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] => groups.map((group) => ({ ...group, collapsed: false }));
+
+export const guideGroups: DefaultTheme.SidebarItem[] = open([
+  { text: "Concepts", items: [
+    { text: "How it works", link: "/guide/concepts/how-it-works" },
+    { text: "What a result means", link: "/guide/concepts/results" },
+    { text: "Limits", link: "/guide/concepts/limits" },
+  ] },
+  { text: "Get started", items: [
+    { text: "From the command line", link: "/guide/getting-started/cli" },
+    { text: "In CI/CD", link: "/guide/getting-started/ci" },
+    { text: "With an AI agent", link: "/guide/getting-started/ai" },
+  ] },
+  { text: "Run an audit", items: [
+    { text: "Audit, compare, and doctor", link: "/guide/commands" },
+    { text: "Choose targets", link: "/guide/targets" },
+    { text: "Discover a site", link: "/guide/site-discovery" },
+    { text: "Use the GitHub Action", link: "/guide/github-action" },
+    { text: "Choose what fails the build", link: "/guide/ci-gates" },
+    { text: "Read a report", link: "/guide/reports" },
+  ] },
+  { text: "Fixtures", items: [
+    { text: "Write fixtures", link: "/guide/fixtures" },
+    { text: "Fixture examples", link: "/guide/fixture-examples" },
+    { text: "Fixture options", link: "/guide/fixture-options" },
+  ] },
+]);
+
+export const referenceGroups: DefaultTheme.SidebarItem[] = open([
+  { text: "Command line", link: "/reference/cli/", items: [
+    { text: "Commands", link: "/reference/cli/commands" },
+    { text: "Options", link: "/reference/cli/options" },
+    { text: "Exit codes", link: "/reference/cli/exit-codes" },
+    { text: "Environment", link: "/reference/cli/environment" },
+  ] },
+  { text: "Targets and plans", items: [
+    { text: "Target syntax", link: "/reference/targets/syntax" },
+    { text: "Supported frameworks", link: "/reference/targets/frameworks" },
+    { text: "plan.json", link: "/reference/targets/plan-json" },
+  ] },
+  { text: "Checks", link: "/reference/checks/", items: [
+    { text: "Rules", link: "/reference/checks/rules" },
+    { text: "Interactions", link: "/reference/checks/interactions" },
+    { text: "Computed checks", link: "/reference/checks/computed" },
+    { text: "Conditions", link: "/reference/checks/conditions" },
+    { text: "Virtual screen reader", link: "/reference/checks/virtual-screen-reader" },
+    { text: "Archetypes", link: "/reference/checks/archetypes" },
+  ] },
+  { text: "Configuration", link: "/reference/configuration/", items: [
+    { text: "Crawler config module", link: "/reference/configuration/crawler-module" },
+  ] },
+  { text: "Output files", link: "/reference/output/", items: [
+    { text: "results.json", link: "/reference/output/results-json" },
+    { text: "mapping.json", link: "/reference/output/mapping-json" },
+    { text: "report.md", link: "/reference/output/report-md" },
+  ] },
+  { text: "The tool", items: [
+    { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
+    { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
+    { text: "License and attribution", link: "/reference/license" },
+  ] },
+  { text: "Agent steps", link: "/reference/agent-steps/", items: [
+    { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
+    { text: "Writing targets", link: "/reference/agent-steps/targets" },
+    { text: "Writing fixtures", link: "/reference/agent-steps/fixtures" },
+    { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
+    { text: "Writing the report", link: "/reference/agent-steps/reporting" },
+  ] },
+]);
+
+// llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
+// would otherwise list only its children.
+export const llmsSidebar: DefaultTheme.SidebarItem[] = [
+  { text: "Guide", items: [{ text: "What is automatica11y?", link: "/guide/" }, ...guideGroups] },
+  {
+    text: "Reference",
+    items: [
+      { text: "Reference", link: "/reference/" },
+      ...referenceGroups.map((group) =>
+        group.link ? { ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] } : group,
+      ),
+    ],
+  },
+];

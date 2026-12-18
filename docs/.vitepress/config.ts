@@ -4,14 +4,19 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type MarkdownIt from "markdown-it";
 import type { Plugin } from "vite";
-import { defineConfig, type DefaultTheme } from "vitepress";
+import { defineVersionedConfig } from "@viteplus/versions";
+import type { DefaultTheme } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
+import { docsVersions } from "./versions.js";
+import { banner } from "vitepress-plugin-banner";
+import { guideGroups, llmsSidebar, referenceGroups, sectionLink } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 const description = "Test and compare the accessibility of web pages, Storybook builds, and npm component libraries.";
 const repo = "https://github.com/thedannywahl/automatica11y";
 const root = fileURLToPath(new URL("../../", import.meta.url));
+const versions = docsVersions();
 const referencesDir = resolve(root, "skills/automatica11y-runner/references");
 const skillFiles = [
   resolve(root, "skills/automatica11y-runner/SKILL.md"),
@@ -83,96 +88,15 @@ function redirectPage(target: string) {
 `;
 }
 
-const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
-
-// Setting `collapsed` makes a group collapsible. Groups start open so the whole section is visible.
-const open = (groups: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] => groups.map((group) => ({ ...group, collapsed: false }));
-
-const guideGroups: DefaultTheme.SidebarItem[] = open([
-  { text: "Concepts", items: [
-    { text: "How it works", link: "/guide/concepts/how-it-works" },
-    { text: "What a result means", link: "/guide/concepts/results" },
-    { text: "Limits", link: "/guide/concepts/limits" },
-  ] },
-  { text: "Get started", items: [
-    { text: "From the command line", link: "/guide/getting-started/cli" },
-    { text: "In CI/CD", link: "/guide/getting-started/ci" },
-    { text: "With an AI agent", link: "/guide/getting-started/ai" },
-  ] },
-  { text: "Run an audit", items: [
-    { text: "Audit, compare, and doctor", link: "/guide/commands" },
-    { text: "Choose targets", link: "/guide/targets" },
-    { text: "Discover a site", link: "/guide/site-discovery" },
-    { text: "Use the GitHub Action", link: "/guide/github-action" },
-    { text: "Choose what fails the build", link: "/guide/ci-gates" },
-    { text: "Read a report", link: "/guide/reports" },
-  ] },
-  { text: "Fixtures", items: [
-    { text: "Write fixtures", link: "/guide/fixtures" },
-    { text: "Fixture examples", link: "/guide/fixture-examples" },
-    { text: "Fixture options", link: "/guide/fixture-options" },
-  ] },
-]);
-
-const referenceGroups: DefaultTheme.SidebarItem[] = open([
-  { text: "Command line", link: "/reference/cli/", items: [
-    { text: "Commands", link: "/reference/cli/commands" },
-    { text: "Options", link: "/reference/cli/options" },
-    { text: "Exit codes", link: "/reference/cli/exit-codes" },
-    { text: "Environment", link: "/reference/cli/environment" },
-  ] },
-  { text: "Targets and plans", items: [
-    { text: "Target syntax", link: "/reference/targets/syntax" },
-    { text: "Supported frameworks", link: "/reference/targets/frameworks" },
-    { text: "plan.json", link: "/reference/targets/plan-json" },
-  ] },
-  { text: "Checks", link: "/reference/checks/", items: [
-    { text: "Rules", link: "/reference/checks/rules" },
-    { text: "Interactions", link: "/reference/checks/interactions" },
-    { text: "Computed checks", link: "/reference/checks/computed" },
-    { text: "Conditions", link: "/reference/checks/conditions" },
-    { text: "Virtual screen reader", link: "/reference/checks/virtual-screen-reader" },
-    { text: "Archetypes", link: "/reference/checks/archetypes" },
-  ] },
-  { text: "Configuration", link: "/reference/configuration/", items: [
-    { text: "Crawler config module", link: "/reference/configuration/crawler-module" },
-  ] },
-  { text: "Output files", link: "/reference/output/", items: [
-    { text: "results.json", link: "/reference/output/results-json" },
-    { text: "mapping.json", link: "/reference/output/mapping-json" },
-    { text: "report.md", link: "/reference/output/report-md" },
-  ] },
-  { text: "The tool", items: [
-    { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },
-    { text: "ARIA-AT fixtures", link: "/reference/aria-at-fixtures" },
-    { text: "License and attribution", link: "/reference/license" },
-  ] },
-  { text: "Agent steps", link: "/reference/agent-steps/", items: [
-    { text: "Fixing the setup", link: "/reference/agent-steps/setup" },
-    { text: "Writing targets", link: "/reference/agent-steps/targets" },
-    { text: "Writing fixtures", link: "/reference/agent-steps/fixtures" },
-    { text: "Discovering a site", link: "/reference/agent-steps/site-discovery" },
-    { text: "Writing the report", link: "/reference/agent-steps/reporting" },
-  ] },
-]);
-
-// llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
-// would otherwise list only its children.
-const llmsSidebar: DefaultTheme.SidebarItem[] = [
-  { text: "Guide", items: [{ text: "What is automatica11y?", link: "/guide/" }, ...guideGroups] },
-  {
-    text: "Reference",
-    items: [
-      { text: "Reference", link: "/reference/" },
-      ...referenceGroups.map((group) =>
-        group.link ? { ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] } : group,
-      ),
-    ],
-  },
-];
-
-export default defineConfig({
+export default defineVersionedConfig({
   lang: "en",
+  versionsConfig: {
+    current: versions.current,
+    latest: versions.latest,
+    // The plugin writes its own canonical link on archived pages. Latest pages get theirs from transformHead.
+    canonical: true,
+    versionSwitcher: { text: "Version", includeCurrentVersion: true },
+  },
   title: "automatica11y",
   titleTemplate: false,
   description,
@@ -197,6 +121,7 @@ export default defineConfig({
     const pageDescription = pageData.description || description;
     const path = pageData.relativePath.replace(/index\.md$/, "").replace(/\.md$/, "");
     const url = `${hostname}/${path}`;
+    const isLatest = (path === versions.latest || path.startsWith(`${versions.latest}/`)) && pageData.relativePath !== "404.md";
     const version = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
     const structuredData = JSON.stringify({
       "@context": "https://schema.org",
@@ -228,7 +153,7 @@ export default defineConfig({
       ],
     }).replace(/</g, "\\u003c");
     return [
-      ["link", { rel: "canonical", href: url }],
+      ...(isLatest ? [["link", { rel: "canonical", href: url }] as [string, Record<string, string>]] : []),
       ["meta", { name: "description", content: pageDescription }],
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:description", content: pageDescription }],
@@ -239,13 +164,15 @@ export default defineConfig({
     ];
   },
   transformPageData(pageData) {
-    if (pageData.relativePath === "index.md") {
+    if (pageData.relativePath === `${versions.latest}/index.md`) {
       return { title: "automatica11y: Accessibility Testing and Comparison" };
     }
     return { title: `${pageData.title.replace(/\.$/, "")} - automatica11y` };
   },
   transformHtml(html) {
     return html
+      // The versions plugin renders the site's root 404 page itself, with VitePress's default title.
+      .replace("<title>404</title>", "<title>Page not found - automatica11y</title>")
       .replace(/<html([^>]*)>/, (tag) =>
         tag.includes("data-pantoken-color") ? tag : tag.replace(/>$/, ' data-pantoken-color="plum">'),
       )
@@ -264,16 +191,25 @@ export default defineConfig({
     config: installAccessibleMarkdown,
   },
   vite: {
-    plugins: [docsContentPlugin, pantokenRootPlugin, llmstxt({ sidebar: llmsSidebar })],
+    plugins: [banner(), docsContentPlugin, pantokenRootPlugin, llmstxt({ workDir: resolve(root, "docs/src"), sidebar: llmsSidebar })],
     build: { cssTarget: "chrome130" },
   },
   buildEnd(siteConfig) {
     mkdirSync(siteConfig.outDir, { recursive: true });
     writeFileSync(resolve(siteConfig.outDir, ".nojekyll"), "");
-    for (const [from, to] of Object.entries(redirects)) {
-      const file = resolve(siteConfig.outDir, `${from.slice(1)}.html`);
+    const write = (from: string, to: string) => {
+      const file = resolve(siteConfig.outDir, from === "/" ? "index.html" : from.endsWith("/") ? `${from.slice(1)}index.html` : `${from.slice(1)}.html`);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, redirectPage(to));
+    };
+    // Old page URLs go straight to the latest version of the page they became.
+    for (const [from, to] of Object.entries(redirects)) write(from, `/${versions.latest}${to}`);
+    // A page's address without a version opens the latest version of that page.
+    const source = versions.next ? `archive/${versions.latest}/` : "src/";
+    for (const page of siteConfig.pages) {
+      if (!page.startsWith(source) || page === `${source}index.md` || page === `${source}404.md`) continue;
+      const route = `/${page.slice(source.length).replace(/\.md$/, "").replace(/(^|\/)index$/, "$1")}`;
+      write(route, `/${versions.latest}${route}`);
     }
   },
   themeConfig: {
@@ -282,7 +218,31 @@ export default defineConfig({
     nav: [
       { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
       { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
+      ...(versions.versions.length > 1 ? [{ component: "VersionSwitcher" }] : []),
     ],
+    banner: {
+      position: "nav-bottom",
+      role: false,
+      rules: [
+        {
+          id: "next",
+          label: "Preview",
+          message: "You're viewing documentation for the next release.",
+          color: "important",
+          link: { text: "View the current release.", href: `/${versions.latest}/` },
+          when: { prefixes: ["/next"] },
+        },
+        {
+          id: "archive",
+          label: "Archived",
+          message: "You're viewing documentation for an older release.",
+          color: "warning",
+          link: { text: "View the current release.", href: `/${versions.latest}/` },
+          when: { prefixes: versions.archived.filter((key) => key !== versions.latest).map((key) => `/${key}`) },
+          enabled: versions.archived.length > 1,
+        },
+      ],
+    },
     sidebar: {
       "/guide/": [
         sectionLink("Guide", "/guide/"),

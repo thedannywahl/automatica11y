@@ -8,62 +8,65 @@ import { main } from "../src/cli.js";
 import { serveStatic } from "../src/harness/static-serve.js";
 import { findBrowser } from "../src/env/browser.js";
 import { parseResults } from "../src/schema.js";
+import { docsVersions } from "../docs/.vitepress/versions.js";
 import { makeIo, makeTree, reportPath } from "./helpers/fixtures.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "site");
+const { latest } = docsVersions();
+const prefix = `/${latest}`;
 const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
 /** @param {string} route */
 const outFile = (route) => (route === "/" ? "index.html" : route.endsWith("/") ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`);
 const pageList = [
-  { source: "docs/index.md", route: "/" },
-  { source: "docs/guide/index.md", route: "/guide/" },
-  { source: "docs/reference/index.md", route: "/reference/" },
-  { source: "docs/guide/getting-started/cli.md", route: "/guide/getting-started/cli" },
-  { source: "docs/guide/getting-started/ci.md", route: "/guide/getting-started/ci" },
-  { source: "docs/guide/getting-started/ai.md", route: "/guide/getting-started/ai" },
-  { source: "docs/guide/commands.md", route: "/guide/commands" },
-  { source: "docs/guide/ci-gates.md", route: "/guide/ci-gates" },
-  { source: "docs/guide/targets.md", route: "/guide/targets" },
-  { source: "docs/guide/site-discovery.md", route: "/guide/site-discovery" },
-  { source: "docs/guide/fixtures.md", route: "/guide/fixtures" },
-  { source: "docs/guide/fixture-examples.md", route: "/guide/fixture-examples" },
-  { source: "docs/guide/fixture-options.md", route: "/guide/fixture-options" },
-  { source: "docs/guide/github-action.md", route: "/guide/github-action" },
-  { source: "docs/guide/reports.md", route: "/guide/reports" },
-  { source: "docs/guide/concepts/how-it-works.md", route: "/guide/concepts/how-it-works" },
-  { source: "docs/guide/concepts/results.md", route: "/guide/concepts/results" },
-  { source: "docs/guide/concepts/limits.md", route: "/guide/concepts/limits" },
-  { source: "docs/reference/cli/index.md", route: "/reference/cli/" },
-  { source: "docs/reference/cli/commands.md", route: "/reference/cli/commands" },
-  { source: "docs/reference/cli/options.md", route: "/reference/cli/options" },
-  { source: "docs/reference/cli/exit-codes.md", route: "/reference/cli/exit-codes" },
-  { source: "docs/reference/cli/environment.md", route: "/reference/cli/environment" },
-  { source: "docs/reference/targets/syntax.md", route: "/reference/targets/syntax" },
-  { source: "docs/reference/targets/frameworks.md", route: "/reference/targets/frameworks" },
-  { source: "docs/reference/targets/plan-json.md", route: "/reference/targets/plan-json" },
-  { source: "docs/reference/configuration/index.md", route: "/reference/configuration/" },
-  { source: "docs/reference/configuration/crawler-module.md", route: "/reference/configuration/crawler-module" },
-  { source: "docs/reference/github-action.md", route: "/reference/github-action" },
-  { source: "docs/reference/checks/index.md", route: "/reference/checks/" },
-  { source: "docs/reference/checks/rules.md", route: "/reference/checks/rules" },
-  { source: "docs/reference/checks/interactions.md", route: "/reference/checks/interactions" },
-  { source: "docs/reference/checks/computed.md", route: "/reference/checks/computed" },
-  { source: "docs/reference/checks/conditions.md", route: "/reference/checks/conditions" },
-  { source: "docs/reference/checks/virtual-screen-reader.md", route: "/reference/checks/virtual-screen-reader" },
-  { source: "docs/reference/checks/archetypes.md", route: "/reference/checks/archetypes" },
-  { source: "docs/reference/output/index.md", route: "/reference/output/" },
-  { source: "docs/reference/output/results-json.md", route: "/reference/output/results-json" },
-  { source: "docs/reference/output/mapping-json.md", route: "/reference/output/mapping-json" },
-  { source: "docs/reference/output/report-md.md", route: "/reference/output/report-md" },
-  { source: "docs/reference/aria-at-fixtures.md", route: "/reference/aria-at-fixtures" },
+  { source: "docs/src/index.md", route: "/" },
+  { source: "docs/src/guide/index.md", route: "/guide/" },
+  { source: "docs/src/reference/index.md", route: "/reference/" },
+  { source: "docs/src/guide/getting-started/cli.md", route: "/guide/getting-started/cli" },
+  { source: "docs/src/guide/getting-started/ci.md", route: "/guide/getting-started/ci" },
+  { source: "docs/src/guide/getting-started/ai.md", route: "/guide/getting-started/ai" },
+  { source: "docs/src/guide/commands.md", route: "/guide/commands" },
+  { source: "docs/src/guide/ci-gates.md", route: "/guide/ci-gates" },
+  { source: "docs/src/guide/targets.md", route: "/guide/targets" },
+  { source: "docs/src/guide/site-discovery.md", route: "/guide/site-discovery" },
+  { source: "docs/src/guide/fixtures.md", route: "/guide/fixtures" },
+  { source: "docs/src/guide/fixture-examples.md", route: "/guide/fixture-examples" },
+  { source: "docs/src/guide/fixture-options.md", route: "/guide/fixture-options" },
+  { source: "docs/src/guide/github-action.md", route: "/guide/github-action" },
+  { source: "docs/src/guide/reports.md", route: "/guide/reports" },
+  { source: "docs/src/guide/concepts/how-it-works.md", route: "/guide/concepts/how-it-works" },
+  { source: "docs/src/guide/concepts/results.md", route: "/guide/concepts/results" },
+  { source: "docs/src/guide/concepts/limits.md", route: "/guide/concepts/limits" },
+  { source: "docs/src/reference/cli/index.md", route: "/reference/cli/" },
+  { source: "docs/src/reference/cli/commands.md", route: "/reference/cli/commands" },
+  { source: "docs/src/reference/cli/options.md", route: "/reference/cli/options" },
+  { source: "docs/src/reference/cli/exit-codes.md", route: "/reference/cli/exit-codes" },
+  { source: "docs/src/reference/cli/environment.md", route: "/reference/cli/environment" },
+  { source: "docs/src/reference/targets/syntax.md", route: "/reference/targets/syntax" },
+  { source: "docs/src/reference/targets/frameworks.md", route: "/reference/targets/frameworks" },
+  { source: "docs/src/reference/targets/plan-json.md", route: "/reference/targets/plan-json" },
+  { source: "docs/src/reference/configuration/index.md", route: "/reference/configuration/" },
+  { source: "docs/src/reference/configuration/crawler-module.md", route: "/reference/configuration/crawler-module" },
+  { source: "docs/src/reference/github-action.md", route: "/reference/github-action" },
+  { source: "docs/src/reference/checks/index.md", route: "/reference/checks/" },
+  { source: "docs/src/reference/checks/rules.md", route: "/reference/checks/rules" },
+  { source: "docs/src/reference/checks/interactions.md", route: "/reference/checks/interactions" },
+  { source: "docs/src/reference/checks/computed.md", route: "/reference/checks/computed" },
+  { source: "docs/src/reference/checks/conditions.md", route: "/reference/checks/conditions" },
+  { source: "docs/src/reference/checks/virtual-screen-reader.md", route: "/reference/checks/virtual-screen-reader" },
+  { source: "docs/src/reference/checks/archetypes.md", route: "/reference/checks/archetypes" },
+  { source: "docs/src/reference/output/index.md", route: "/reference/output/" },
+  { source: "docs/src/reference/output/results-json.md", route: "/reference/output/results-json" },
+  { source: "docs/src/reference/output/mapping-json.md", route: "/reference/output/mapping-json" },
+  { source: "docs/src/reference/output/report-md.md", route: "/reference/output/report-md" },
+  { source: "docs/src/reference/aria-at-fixtures.md", route: "/reference/aria-at-fixtures" },
   { source: "skills/automatica11y-runner/SKILL.md", route: "/reference/agent-steps/" },
-  { source: "docs/reference/agent-steps/setup.md", route: "/reference/agent-steps/setup" },
-  { source: "docs/reference/agent-steps/targets.md", route: "/reference/agent-steps/targets" },
-  { source: "docs/reference/agent-steps/fixtures.md", route: "/reference/agent-steps/fixtures" },
-  { source: "docs/reference/agent-steps/site-discovery.md", route: "/reference/agent-steps/site-discovery" },
-  { source: "docs/reference/agent-steps/reporting.md", route: "/reference/agent-steps/reporting" },
-  { source: "docs/reference/license.md", route: "/reference/license" },
+  { source: "docs/src/reference/agent-steps/setup.md", route: "/reference/agent-steps/setup" },
+  { source: "docs/src/reference/agent-steps/targets.md", route: "/reference/agent-steps/targets" },
+  { source: "docs/src/reference/agent-steps/fixtures.md", route: "/reference/agent-steps/fixtures" },
+  { source: "docs/src/reference/agent-steps/site-discovery.md", route: "/reference/agent-steps/site-discovery" },
+  { source: "docs/src/reference/agent-steps/reporting.md", route: "/reference/agent-steps/reporting" },
+  { source: "docs/src/reference/license.md", route: "/reference/license" },
 ].map((page) => ({ ...page, out: outFile(page.route) }));
 
 /** @param {string} dir @returns {string[]} */
@@ -76,20 +79,29 @@ function listFiles(dir, base = dir) {
 
 execFileSync(process.execPath, ["node_modules/vitepress/bin/vitepress.js", "build", "docs"], { cwd: root, stdio: "pipe" });
 writeFileSync(join(out, "CNAME"), "automatica11y.dev\n");
-const html = Object.fromEntries(pageList.map((page) => [page.out, readFileSync(join(out, page.out), "utf8")]));
+// Pages are keyed by their unversioned path. Each one is read from the latest version's folder.
+const html = Object.fromEntries(pageList.map((page) => [page.out, readFileSync(join(out, latest, page.out), "utf8")]));
 const { browser: available } = await findBrowser();
 const skip = available ? false : "No Chrome or Chromium found";
 
 test("all documentation sources build at clean VitePress routes", () => {
-  const docsRoot = join(root, "docs");
+  const docsRoot = join(root, "docs/src");
   const sources = listFiles(docsRoot)
     .filter((name) => name.endsWith(".md") && !name.startsWith("node_modules") && !["404.md", "reference/agent-steps/index.md"].includes(name))
-    .map((name) => `docs/${name}`)
+    .map((name) => `docs/src/${name}`)
     .sort();
-  assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/")).map((page) => page.source).sort(), sources);
+  assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/src/")).map((page) => page.source).sort(), sources);
   assert.deepEqual(
     listFiles(out).filter((name) => name.endsWith(".html")).sort(),
-    [...pageList.map((page) => page.out), "404.html", ...Object.keys(redirects).map((route) => outFile(route))].sort(),
+    [
+      ...pageList.map((page) => `${latest}/${page.out}`),
+      `${latest}/404.html`,
+      "404.html",
+      "index.html",
+      // A page's address without a version redirects to the latest version.
+      ...pageList.filter((page) => page.out !== "index.html").map((page) => page.out),
+      ...Object.keys(redirects).map((route) => outFile(route)),
+    ].sort(),
   );
   assert.ok(readdirSync(out).includes(".nojekyll"));
   const docsWorkflow = readFileSync(join(root, ".github/workflows/docs.yml"), "utf8");
@@ -111,7 +123,7 @@ test("all documentation sources build at clean VitePress routes", () => {
   for (const page of pageList.slice(1)) assert.ok(html[page.out].includes(page.route), `${page.route} appears in documentation navigation`);
   assert.match(html["index.html"], /<title>automatica11y: Accessibility Testing and Comparison<\/title>/);
   for (const anchor of ["cli", "ci", "ai"]) {
-    assert.ok(html["index.html"].includes(`href="/guide/getting-started/${anchor}"`), `home action links to ${anchor}`);
+    assert.ok(html["index.html"].includes(`href="${prefix}/guide/getting-started/${anchor}"`), `home action links to ${anchor}`);
     assert.match(html[`guide/getting-started/${anchor}.html`], /<h1\b/, `${anchor} guide has a heading`);
     assert.ok(readFileSync(join(root, "docs/.vitepress/theme/custom.css"), "utf8").includes(`[href$="getting-started/${anchor}"]`), `${anchor} retains its hero icon selector`);
   }
@@ -129,7 +141,7 @@ test("each page has canonical, social, and application metadata", () => {
   const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   for (const page of pageList) {
     const text = html[page.out];
-    const canonical = `https://automatica11y.dev${page.route === "/" ? "/" : page.route}`;
+    const canonical = `https://automatica11y.dev${prefix}${page.route}`;
     assert.ok(text.includes(`<link rel="canonical" href="${canonical}">`), `${page.route} has a clean canonical URL`);
     assert.match(text, /<meta property="og:site_name" content="automatica11y">/);
     assert.match(text, /<meta property="og:image" content="https:\/\/automatica11y\.dev\/og\.png">/);
@@ -156,7 +168,7 @@ test("internal links resolve to built clean routes and existing sections", () =>
   for (const page of pageList) {
     for (const [, href] of html[page.out].matchAll(/\shref="([^"]*)"/g)) {
       if (/^(https?:|mailto:|\/\/)/.test(href) || href.endsWith(".css")) continue;
-      const pageUrl = new URL(page.route, "https://automatica11y.dev");
+      const pageUrl = new URL(`${prefix}${page.route}`, "https://automatica11y.dev");
       const targetUrl = new URL(href, pageUrl);
       const route = targetUrl.pathname;
       const hash = targetUrl.hash.slice(1);
@@ -169,7 +181,7 @@ test("internal links resolve to built clean routes and existing sections", () =>
         assert.ok(existsSync(join(out, route.slice(1))), `${href} is a built asset`);
         continue;
       }
-      const target = outFile(route);
+      const target = outFile(route.startsWith(`${prefix}/`) || route === prefix ? route.slice(prefix.length) || "/" : route);
       assert.ok(html[target], `${page.route} links to built route ${route}`);
       if (hash) assert.ok(html[target].includes(`id="${hash}"`), `${page.route} links to existing anchor ${href}`);
     }
@@ -180,10 +192,10 @@ test("old page URLs redirect to built routes and keep the visitor's anchor", () 
   for (const [from, to] of Object.entries(redirects)) {
     assert.ok(html[outFile(to)], `${from} redirects to built route ${to}`);
     const text = readFileSync(join(out, outFile(from)), "utf8");
-    assert.ok(text.includes(`<meta http-equiv="refresh" content="0; url=${to}">`), `${from} refreshes to ${to}`);
-    assert.ok(text.includes(`<link rel="canonical" href="https://automatica11y.dev${to}">`), `${from} names its canonical page`);
+    assert.ok(text.includes(`<meta http-equiv="refresh" content="0; url=${prefix}${to}">`), `${from} refreshes to ${prefix}${to}`);
+    assert.ok(text.includes(`<link rel="canonical" href="https://automatica11y.dev${prefix}${to}">`), `${from} names its canonical page`);
     assert.ok(text.includes("location.hash"), `${from} keeps the anchor`);
-    assert.ok(text.includes(`<a href="${to}">`), `${from} has a visible link`);
+    assert.ok(text.includes(`<a href="${prefix}${to}">`), `${from} has a visible link`);
   }
 });
 
@@ -197,7 +209,7 @@ test("skill pages stay synchronized with their canonical sources", () => {
   assert.ok(html["guide/fixtures.html"].includes("<h1 id=\"write-fixtures\""));
   assert.ok(html["reference/agent-steps/fixtures.html"].includes("<h1 id=\"writing-fixtures\""), "the agent steps still show the fixtures reference");
   for (const [topic, page] of [["setup", "setup"], ["targets", "targets"], ["fixtures", "fixtures"], ["site", "site-discovery"], ["reporting", "reporting"]]) {
-    assert.equal(readFileSync(join(root, "docs/reference/agent-steps", `${page}.md`), "utf8").trim(), `<!-- @include: ../../../skills/automatica11y-runner/references/${topic}.md -->`);
+    assert.equal(readFileSync(join(root, "docs/src/reference/agent-steps", `${page}.md`), "utf8").trim(), `<!-- @include: ../../../../skills/automatica11y-runner/references/${topic}.md -->`);
     const heading = /^# (.+)$/m.exec(readFileSync(join(root, `skills/automatica11y-runner/references/${topic}.md`), "utf8"))?.[1] ?? "";
     assert.ok(html[`reference/agent-steps/${page}.html`].includes(heading), `${page} shows ${topic}.md`);
   }
@@ -290,7 +302,7 @@ test("the home, quick-start, and runner pages pass the tool's accessibility chec
   for (const page of ["index.html", "guide/getting-started/cli.html", "guide/commands.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
       const cwd = makeTree();
       const { io } = makeIo({ cwd, env: process.env });
-      const code = await main(["audit", `${server.origin}/${page}`, "--tiers", "rules,conditions"], io);
+      const code = await main(["audit", `${server.origin}/${latest}/${page}`, "--tiers", "rules,conditions"], io);
       assert.equal(code, 0);
       const results = parseResults(JSON.parse(readFileSync(reportPath(cwd, "results.json"), "utf8")));
       const tiers = results.targets[0].archetypes.page.configs[0].tiers;
