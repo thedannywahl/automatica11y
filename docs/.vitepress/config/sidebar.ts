@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DefaultTheme } from "vitepress";
 
+const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
 export const sectionLink = (text: string, link: string): DefaultTheme.SidebarItem => ({ items: [{ text, link }] });
 
 // Setting `collapsed` makes a group collapsible. Groups start open so the whole section is visible.
@@ -76,6 +78,31 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
   ] },
 ]);
 
+/** What TypeDoc writes about a module, before the site reshapes it. */
+type GeneratedItem = { text: string; link?: string; items?: GeneratedItem[] };
+
+/** TypeDoc links to `.md` files, and the site's routes don't have the extension. */
+const route = (link: string | undefined) => link?.replace(/\.md$/, "");
+
+/**
+ * The API pages, as sidebar groups. TypeDoc writes `typedoc-sidebar.json` with a group for each kind of
+ * declaration inside each module. These modules only hold interfaces, so that level is dropped and a module lists
+ * its interfaces directly.
+ */
+export function apiGroups(file = join(docsRoot, "src/api/typedoc-sidebar.json")): DefaultTheme.SidebarItem[] {
+  if (!existsSync(file)) throw new Error("The API pages are missing. Generate them with npm run docs:api.");
+  const modules = JSON.parse(readFileSync(file, "utf8")) as GeneratedItem[];
+  return open(
+    modules.map((module) => ({
+      text: module.text.charAt(0).toUpperCase() + module.text.slice(1),
+      link: route(module.link),
+      items: (module.items ?? []).flatMap((kind) => kind.items ?? []).map((item) => ({ text: item.text, link: route(item.link) })),
+    })),
+  );
+}
+
+export const apiItems: DefaultTheme.SidebarItem[] = apiGroups();
+
 // llms.txt lists each page once. The site sidebars repeat the section links, and a group that has its own page
 // would otherwise list only its children.
 export const llmsSidebar: DefaultTheme.SidebarItem[] = [
@@ -89,15 +116,15 @@ export const llmsSidebar: DefaultTheme.SidebarItem[] = [
       ),
     ],
   },
+  { text: "API", items: [{ text: "API", link: "/api/" }, ...apiItems.map((group) => ({ ...group, link: undefined, items: [{ text: group.text, link: group.link }, ...(group.items ?? [])] }))] },
 ];
 
 /** The site sidebar, keyed by section. The release step freezes it into each archived version. */
 export const sidebar: DefaultTheme.Sidebar = {
-  "/guide/": [sectionLink("Guide", "/guide/"), ...guideGroups, sectionLink("Reference", "/reference/")],
-  "/reference/": [sectionLink("Guide", "/guide/"), sectionLink("Reference", "/reference/"), ...referenceGroups],
+  "/guide/": [sectionLink("Guide", "/guide/"), ...guideGroups, sectionLink("Reference", "/reference/"), sectionLink("API", "/api/")],
+  "/reference/": [sectionLink("Guide", "/guide/"), sectionLink("Reference", "/reference/"), ...referenceGroups, sectionLink("API", "/api/")],
+  "/api/": [sectionLink("Guide", "/guide/"), sectionLink("Reference", "/reference/"), sectionLink("API", "/api/"), ...apiItems],
 };
-
-const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** Where a frozen version lives: the latest release is `docs/current`, and older ones are in `docs/archive`. */
 const frozenDir = (key: string, latest: string) => (key === latest ? join(docsRoot, "current") : join(docsRoot, "archive", key));
@@ -106,6 +133,7 @@ const frozenDir = (key: string, latest: string) => (key === latest ? join(docsRo
 export const navSnapshot: DefaultTheme.NavItem[] = [
   { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
   { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
+  { text: "API", link: "/api/", activeMatch: "/api/" },
 ];
 
 /**

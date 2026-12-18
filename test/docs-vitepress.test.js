@@ -23,7 +23,7 @@ const prefix = `/${current}`;
 const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
 /** @param {string} route */
 const outFile = (route) => (route === "/" ? "index.html" : route.endsWith("/") ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`);
-const pageList = [
+const documented = [
   { source: "docs/src/index.md", route: "/" },
   { source: "docs/src/guide/index.md", route: "/guide/" },
   { source: "docs/src/reference/index.md", route: "/reference/" },
@@ -72,7 +72,14 @@ const pageList = [
   { source: "docs/src/reference/agent-steps/site-discovery.md", route: "/reference/agent-steps/site-discovery" },
   { source: "docs/src/reference/agent-steps/reporting.md", route: "/reference/agent-steps/reporting" },
   { source: "docs/src/reference/license.md", route: "/reference/license" },
-].map((page) => ({ ...page, out: outFile(page.route) }));
+];
+
+// The API pages are generated, so their list comes from what was written. The module list, modules.md, isn't published.
+const apiPages = listFiles(join(root, "docs/src/api"))
+  .filter((name) => name.endsWith(".md") && name !== "modules.md")
+  .sort()
+  .map((name) => ({ source: `docs/src/api/${name}`, route: `/api/${name.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "")}` }));
+const pageList = [...documented, ...apiPages].map((page) => ({ ...page, out: outFile(page.route) }));
 
 /** @param {string} dir @returns {string[]} */
 function listFiles(dir, base = dir) {
@@ -92,7 +99,7 @@ const skip = available ? false : "No Chrome or Chromium found";
 test("all documentation sources build at clean VitePress routes", () => {
   const docsRoot = join(root, "docs/src");
   const sources = listFiles(docsRoot)
-    .filter((name) => name.endsWith(".md") && !name.startsWith("node_modules") && !["404.md", "reference/agent-steps/index.md"].includes(name))
+    .filter((name) => name.endsWith(".md") && !name.startsWith("node_modules") && !["404.md", "reference/agent-steps/index.md", "api/modules.md"].includes(name))
     .map((name) => `docs/src/${name}`)
     .sort();
   assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/src/")).map((page) => page.source).sort(), sources);
@@ -313,10 +320,10 @@ test("README preview and public domain remain correct", () => {
   }
 });
 
-test("the home, quick-start, and runner pages pass the tool's accessibility checks", { skip, timeout: 400_000 }, async () => {
+test("the home, quick-start, runner, and API pages pass the tool's accessibility checks", { skip, timeout: 400_000 }, async () => {
   const server = await serveStatic(out);
   try {
-  for (const page of ["index.html", "guide/getting-started/cli.html", "guide/commands.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html"]) {
+  for (const page of ["index.html", "guide/getting-started/cli.html", "guide/commands.html", "guide/getting-started/ci.html", "guide/getting-started/ai.html", "reference/agent-steps/index.html", "api/index.html", "api/plan/interfaces/Plan.html", "api/results/interfaces/TargetResult.html"]) {
       const cwd = makeTree();
       const { io } = makeIo({ cwd, env: process.env });
       const code = await main(["audit", `${server.origin}/${current}/${page}`, "--tiers", "rules,conditions"], io);

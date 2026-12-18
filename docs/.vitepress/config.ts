@@ -10,7 +10,7 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner, type BannerThemeConfig } from "vitepress-plugin-banner";
-import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
+import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, navSnapshot, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 /** The switcher shows the version being read. Its name starts with that text, so a screen reader hears what's on screen. */
@@ -141,7 +141,7 @@ export default defineSiteConfig({
   cleanUrls: true,
   sitemap: { hostname },
   // The working copy is published only as a preview, and the frozen latest release is hidden while it is being edited.
-  srcExclude: ["engineering-log.md", ...(versions.authoring ? ["current/**"] : versions.next ? [] : ["src/**"])],
+  srcExclude: ["engineering-log.md", "**/api/modules.md", ...(versions.authoring ? ["current/**"] : versions.next ? [] : ["src/**"])],
   head: [
     ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["link", { rel: "icon", href: "/favicon.ico" }],
@@ -261,8 +261,7 @@ export default defineSiteConfig({
     siteTitle: '<span class="brand-mark" aria-hidden="true"></span><span class="brand-main">automatic</span><span class="brand-accent">a11y</span>',
     nav: {
       root: [
-        { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
-        { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
+        ...navSnapshot,
         ...(versions.versions.length > 1 ? [switcher(versions.working ?? versions.latest)] : []),
       ],
       // An archived version keeps the navigation it was frozen with, plus the switcher.
