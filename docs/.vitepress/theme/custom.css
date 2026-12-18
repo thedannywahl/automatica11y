@@ -384,19 +384,25 @@ button:focus-visible,
     }
   }
 }
-/* Section links ("Guide", "Reference") head the sidebar: bold, with room before the first group. */
+
+.VPSidebar .group:has(.VPSidebarItem.level-0.collapsible) {
+  border-top: 0 none;
+}
+
+.VPSidebarItem .text::first-letter {
+  text-transform: capitalize;
+}
+
 .VPSidebarItem.level-0.level-0 {
   padding-bottom: 0.625rem;
 }
 
-.VPSidebarItem.level-0
-  > .items
-  > li
-  > .VPSidebarItem.level-1.is-link:only-child
-  > .item
-  > .link
-  > .text {
+.VPSidebarItem.level-0>.items>li>.VPSidebarItem.level-1.is-link:only-child>.item>.link>.text {
   font-weight: 700 !important;
+}
+
+.VPSidebarItem.level-2 .text::first-letter {
+  text-transform: none;
 }
 
 /*
@@ -404,8 +410,14 @@ button:focus-visible,
  * to a solid InstUI background (dark amber in dark mode), which leaves the label too little contrast. Mix a tint from
  * the rule's own colour and the page background instead. Solid banners keep the palette as it is.
  */
-.VPBanner > .content.soft {
-  --vp-banner-background: color-mix(in srgb, var(--vp-banner-color, var(--vp-c-text-1)) 16%, var(--vp-c-bg));
+@scope (.VPBanner) {
+  :scope.VPBanner {
+    background-color: var(--vp-nav-bg-color);
+
+    >.content.soft {
+      --vp-banner-background: color-mix(in srgb, var(--vp-banner-color, var(--vp-c-text-1)) 16%, var(--vp-c-bg));
+    }
+  }
 }
 
 /*
