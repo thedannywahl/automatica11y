@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { updateEvalVersions, updateRunnerSkillVersion } from "./sync-release-version.js";
 
 const releaseTitle = "chore: release packages";
+const registry = "docs/.vitepress/versions.json";
 const runtimeFields = ["name", "version", "description", "license", "type", "main", "module", "types", "exports", "imports", "bin", "files", "engines", "dependencies", "optionalDependencies", "peerDependencies", "peerDependenciesMeta", "overrides", "publishConfig", "sideEffects"];
 
 /** @param {Record<string, unknown>} manifest */
@@ -63,9 +64,18 @@ export function validateVersionDiff(changes, read, base, head) {
         : updateRunnerSkillVersion(read(base, "skills/automatica11y-runner/SKILL.md"), after.version);
       assert.equal(read(head, path), expected, "Release PR may only synchronize eval versions: " + path);
     } else if (path.startsWith("docs/archive/")) {
-      const series = after.version.split(".").slice(0, after.version.startsWith("0.") ? 2 : 1).join(".");
+      // Promoting a series moves the previous latest release into the archive, and nothing else goes there.
+      const previous = JSON.parse(read(base, registry)).latest;
       assert.equal(status, "A", "Release PR may only add a frozen documentation version.");
-      assert.ok(path.startsWith(`docs/archive/${series}/`), `Release PR may only freeze the documentation for ${series}: ${path}`);
+      assert.ok(path.startsWith(`docs/archive/${previous}/`), `Release PR may only archive the documentation for ${previous}: ${path}`);
+    } else if (path.startsWith("docs/current/")) {
+      // The latest release's frozen documentation is replaced as a whole, so any change inside it can occur.
+      assert.ok(["A", "M", "D"].includes(status), "Unexpected change to the frozen documentation: " + path);
+    } else if (path === registry) {
+      assert.equal(status, "M", "Release PR may only modify the documentation version registry.");
+      const series = after.version.split(".").slice(0, after.version.startsWith("0.") ? 2 : 1).join(".");
+      const latest = JSON.parse(read(head, registry)).latest;
+      assert.ok(latest === JSON.parse(read(base, registry)).latest || latest === series, `The documentation registry's latest release must be ${series}.`);
     } else {
       assert.ok(["package.json", "package-lock.json", "CHANGELOG.md", "skills/automatica11y-runner/SKILL.md"].includes(path), "Unexpected release PR file: " + path);
     }

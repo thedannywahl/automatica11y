@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,27 +14,67 @@ export function seriesOf(version) {
   return major === "0" ? `${major}.${minor}` : major;
 }
 
+/** @typedef {{ latest: string, next?: string, versions: string[] }} Registry */
+
+/** @param {string} [root] The docs folder. */
+const registryPath = (root = docsRoot) => join(root, ".vitepress/versions.json");
+
 /**
- * Which documentation versions the site serves.
- *
- * `docs/src` holds the working copy. Each folder in `docs/archive` is a frozen release series. Before the first
- * archive exists, `docs/src` is the latest version and carries the package's own series as its label. Once an
- * archive exists, the newest one is the latest version and `docs/src` is served as `next`.
- * @param {{ root?: string, packageVersion?: string }} [options]
- * @returns {{ latest: string, current: string, archived: string[], versions: string[], next: boolean }}
+ * The release-managed list of documentation versions. `latest` is the newest frozen series, `versions` lists every
+ * frozen series (newest first), and `next` names the series being previewed at `/next/`. Without `next`, nothing is
+ * published from `docs/src`.
+ * @param {string} [root] The docs folder.
+ * @returns {Registry}
  */
-export function docsVersions({ root = docsRoot, packageVersion } = {}) {
-  const version = packageVersion ?? JSON.parse(readFileSync(join(root, "..", "package.json"), "utf8")).version;
-  const archive = join(root, "archive");
-  const archived = existsSync(archive)
-    ? readdirSync(archive, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name)
-        .sort((a, b) => b.localeCompare(a, "en", { numeric: true }))
-    : [];
-  if (!archived.length) {
-    const series = seriesOf(version);
-    return { latest: series, current: series, archived, versions: [series], next: false };
+export function readRegistry(root = docsRoot) {
+  const registry = JSON.parse(readFileSync(registryPath(root), "utf8"));
+  if (typeof registry.latest !== "string" || !Array.isArray(registry.versions) || registry.versions[0] !== registry.latest) {
+    throw new Error("docs/.vitepress/versions.json needs a latest series that heads its versions list.");
   }
-  return { latest: archived[0], current: "next", archived, versions: ["next", ...archived], next: true };
+  return registry;
+}
+
+/**
+ * @param {Registry} registry
+ * @param {string} [root] The docs folder.
+ */
+export function writeRegistry(registry, root = docsRoot) {
+  const { latest, next, versions } = registry;
+  writeFileSync(registryPath(root), `${JSON.stringify({ latest, ...(next ? { next } : {}), versions }, null, 2)}\n`);
+}
+
+/**
+ * Which documentation versions the site serves, and where each one's pages live.
+ *
+ * `docs/current` is the latest release and `docs/archive/<series>` holds the older ones. All are frozen. `docs/src`
+ * is the working copy. It is published at `/next/` only while the registry names a preview. Otherwise it is
+ * published nowhere, and `development` serves it in the latest version's place so edits can be previewed.
+ * @param {{ root?: string, development?: boolean }} [options]
+ */
+export function docsVersions({ root = docsRoot, development = false } = {}) {
+  const registry = readRegistry(root);
+  const archived = registry.versions.filter((key) => key !== registry.latest);
+  const found = existsSync(join(root, "archive"))
+    ? readdirSync(join(root, "archive"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+    : [];
+  if ([...found].sort().join() !== [...archived].sort().join()) {
+    throw new Error(`docs/archive holds ${found.join(", ") || "nothing"} but versions.json lists ${archived.join(", ") || "nothing"}.`);
+  }
+  const preview = registry.next !== undefined;
+  const authoring = development && !preview;
+  return {
+    latest: registry.latest,
+    /** The series being previewed at /next/, if any. */
+    next: registry.next,
+    /** Frozen versions other than the latest, newest first. */
+    archived,
+    /** Dev only: no preview exists, so docs/src is served as the latest version. */
+    authoring,
+    /** The version key docs/src is served under, or undefined when it isn't served. */
+    working: preview ? "next" : authoring ? registry.latest : undefined,
+    /** Where the latest version's pages are, relative to the docs folder. */
+    latestDir: authoring ? "src" : "current",
+    /** Every version the switcher lists, newest first. */
+    versions: [...(preview ? ["next"] : []), registry.latest, ...archived],
+  };
 }

@@ -10,7 +10,7 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner } from "vitepress-plugin-banner";
-import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
+import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, navSnapshot, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 /** The switcher shows the version being read. Its name starts with that text, so a screen reader hears what's on screen. */
@@ -21,11 +21,18 @@ const switcher = (key: string) => ({
 const description = "Test and compare the accessibility of web pages, Storybook builds, and npm component libraries.";
 const repo = "https://github.com/thedannywahl/automatica11y";
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const versions = docsVersions();
-// llms.txt documents the latest release only. The working copy is the latest until the first archive exists.
-const llmsSource = versions.next
-  ? { workDir: resolve(root, "docs/archive", versions.latest), sidebar: frozenLlmsSidebar(versions.latest) }
-  : { workDir: resolve(root, "docs/src"), sidebar: llmsSidebar };
+// `vitepress build` and `vitepress preview` publish the registry as it is. Anything else is local development, where a
+// working copy without a preview is served in the latest version's place.
+const development = !["build", "preview"].includes(process.argv[2] ?? "");
+const versions = docsVersions({ development });
+// The version keys whose pages were frozen, and so keep their own sidebar and navigation.
+const frozenKeys = versions.authoring ? versions.archived : [versions.latest, ...versions.archived];
+// The version keys that show the working copy's own look: the preview, or the latest while it's being written.
+const workingKeys = [versions.working].filter((key): key is string => key !== undefined);
+// llms.txt documents the latest release only.
+const llmsSource = versions.authoring
+  ? { workDir: resolve(root, "docs/src"), sidebar: llmsSidebar }
+  : { workDir: resolve(root, "docs/current"), sidebar: frozenLlmsSidebar(versions.latest) };
 const referencesDir = resolve(root, "skills/automatica11y-runner/references");
 const skillFiles = [
   resolve(root, "skills/automatica11y-runner/SKILL.md"),
@@ -100,8 +107,11 @@ function redirectPage(target: string) {
 export default defineVersionedConfig({
   lang: "en",
   versionsConfig: {
-    current: versions.current,
+    current: versions.latest,
     latest: versions.latest,
+    sources: versions.latestDir,
+    archive: "archive",
+    versions: versions.next ? { next: { label: "next", path: "src" } } : {},
     // The plugin writes its own canonical link on archived pages. Latest pages get theirs from transformHead.
     canonical: true,
     versionSwitcher: false,
@@ -112,7 +122,8 @@ export default defineVersionedConfig({
   outDir: "../site",
   cleanUrls: true,
   sitemap: { hostname },
-  srcExclude: ["engineering-log.md"],
+  // The working copy is published only as a preview, and the frozen latest release is hidden while it is being edited.
+  srcExclude: ["engineering-log.md", ...(versions.authoring ? ["current/**"] : versions.next ? [] : ["src/**"])],
   head: [
     ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["link", { rel: "icon", href: "/favicon.ico" }],
@@ -130,7 +141,7 @@ export default defineVersionedConfig({
     const pageDescription = pageData.description || description;
     const path = pageData.relativePath.replace(/index\.md$/, "").replace(/\.md$/, "");
     const url = `${hostname}/${path}`;
-    const isLatest = [versions.latest, versions.current].some((key) => path === key || path.startsWith(`${key}/`)) && pageData.relativePath !== "404.md";
+    const isLatest = [versions.latest, ...workingKeys].some((key) => path === key || path.startsWith(`${key}/`)) && pageData.relativePath !== "404.md";
     const version = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
     const structuredData = JSON.stringify({
       "@context": "https://schema.org",
@@ -173,7 +184,7 @@ export default defineVersionedConfig({
     ];
   },
   transformPageData(pageData) {
-    if ([versions.latest, versions.current].some((key) => pageData.relativePath === `${key}/index.md`)) {
+    if ([versions.latest, ...workingKeys].some((key) => pageData.relativePath === `${key}/index.md`)) {
       return { title: "automatica11y: Accessibility Testing and Comparison" };
     }
     return { title: `${pageData.title.replace(/\.$/, "")} - automatica11y` };
@@ -213,7 +224,7 @@ export default defineVersionedConfig({
     };
     // Old page URLs go straight to the latest version of the page they became.
     // A page's address without a version opens the latest version of that page.
-    const source = versions.next ? `archive/${versions.latest}/` : "src/";
+    const source = `${versions.latestDir}/`;
     const latestRoutes = new Set<string>();
     for (const page of siteConfig.pages) {
       if (!page.startsWith(source) || page === `${source}index.md` || page === `${source}404.md`) continue;
@@ -234,11 +245,13 @@ export default defineVersionedConfig({
       root: [
         { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
         { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
-        ...(versions.versions.length > 1 ? [switcher(versions.current)] : []),
+        ...(versions.versions.length > 1 ? [switcher(versions.working ?? versions.latest)] : []),
       ],
       // An archived version keeps the navigation it was frozen with, plus the switcher.
-      ...Object.fromEntries(Object.entries(frozenNavs(versions.archived)).map(([key, items]) => [key, [...items, switcher(key)]])),
+      ...Object.fromEntries(Object.entries(frozenNavs(frozenKeys, versions.latest)).map(([key, items]) => [key, [...items, switcher(key)]])),
     },
+    // Tells the page whether /next/ is a live preview or one that has been released.
+    preview: versions.next !== undefined,
     banner: {
       position: "nav-bottom",
       role: false,
@@ -259,7 +272,7 @@ export default defineVersionedConfig({
         },
       ],
     },
-    sidebar: { ...sidebar, ...frozenSidebars(versions.archived) },
+    sidebar: { ...sidebar, ...frozenSidebars(frozenKeys, versions.latest) },
     footer: {
       message: "Released under the MIT License",
       copyright: `automatica11y. Source on <a href="${repo}">GitHub</a>; install from <a href="https://www.npmjs.com/package/automatica11y">npm</a>.`,

@@ -97,40 +97,49 @@ export const sidebar: DefaultTheme.Sidebar = {
   "/reference/": [sectionLink("Guide", "/guide/"), sectionLink("Reference", "/reference/"), ...referenceGroups],
 };
 
-const archiveRoot = join(dirname(fileURLToPath(import.meta.url)), "../../archive");
+const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
+/** Where a frozen version lives: the latest release is `docs/current`, and older ones are in `docs/archive`. */
+const frozenDir = (key: string, latest: string) => (key === latest ? join(docsRoot, "current") : join(docsRoot, "archive", key));
+
+/** The top navigation of the working copy, which a frozen version saves as `snapshot/nav.json`. */
+export const navSnapshot: DefaultTheme.NavItem[] = [
+  { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
+  { text: "Reference", link: "/reference/", activeMatch: "/reference/" },
+];
 
 /**
- * Each archived version keeps the sidebar it had when it was frozen, because the pages it links to may have moved
- * or gone away since. The current sidebar applies to the latest version and to `next`.
+ * Each frozen version keeps the sidebar it had when it was frozen, because the pages it links to may have moved
+ * or gone away since. The current sidebar applies to the working copy.
  */
-export function frozenSidebars(versions: string[]): DefaultTheme.Sidebar {
+export function frozenSidebars(versions: string[], latest: string): DefaultTheme.Sidebar {
   const frozen: Record<string, DefaultTheme.SidebarItem[]> = {};
   for (const key of versions) {
-    const file = join(archiveRoot, key, "snapshot/sidebar.json");
-    if (!existsSync(file)) throw new Error(`docs/archive/${key} has no snapshot/sidebar.json. Freeze it with scripts/docs-freeze.js.`);
+    const file = join(frozenDir(key, latest), "snapshot/sidebar.json");
+    if (!existsSync(file)) throw new Error(`The ${key} documentation has no snapshot/sidebar.json. Freeze it with scripts/docs-freeze.js.`);
     for (const [route, items] of Object.entries(JSON.parse(readFileSync(file, "utf8")) as Record<string, DefaultTheme.SidebarItem[]>)) {
-      frozen[`/${key}${route === "/" ? "/" : route}`] = items;
+      frozen[`/${key}${route}`] = items;
     }
   }
   return frozen;
 }
 
 /**
- * The navigation each archived version had when it was frozen, keyed by version. The plugin prefixes these links
- * with the version, and a version without an entry uses the current navigation.
+ * The navigation each frozen version had when it was frozen, keyed by version. The plugin prefixes these links
+ * with the version, and a version without an entry uses the working copy's navigation.
  */
-export function frozenNavs(versions: string[]): Record<string, DefaultTheme.NavItem[]> {
+export function frozenNavs(versions: string[], latest: string): Record<string, DefaultTheme.NavItem[]> {
   const frozen: Record<string, DefaultTheme.NavItem[]> = {};
   for (const key of versions) {
-    const file = join(archiveRoot, key, "snapshot/nav.json");
+    const file = join(frozenDir(key, latest), "snapshot/nav.json");
     if (existsSync(file)) frozen[key] = JSON.parse(readFileSync(file, "utf8"));
   }
   return frozen;
 }
 
-/** The sidebar an archived version was frozen with, flattened for the llms.txt table of contents. */
-export function frozenLlmsSidebar(key: string): DefaultTheme.SidebarItem[] {
-  const file = join(archiveRoot, key, "snapshot/sidebar.json");
+/** The sidebar the latest release was frozen with, flattened for the llms.txt table of contents. */
+export function frozenLlmsSidebar(latest: string): DefaultTheme.SidebarItem[] {
+  const file = join(frozenDir(latest, latest), "snapshot/sidebar.json");
   const frozen = JSON.parse(readFileSync(file, "utf8")) as Record<string, DefaultTheme.SidebarItem[]>;
   return Object.values(frozen).flat();
 }

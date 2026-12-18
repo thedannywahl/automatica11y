@@ -232,11 +232,17 @@ test("release policy permits only generated version bookkeeping", () => {
   assert.throws(() => validateVersionDiff([...changes, { status: "A", path: ".changeset/new.md" }], read, "base", "head"), /only consume/);
   const altered = (/** @type {string} */ ref, /** @type {string} */ path) => ref === "head" && path === "package.json" ? JSON.stringify({ ...manifest, version: "0.9.1", scripts: { malicious: "bad" } }) : read(ref, path);
   assert.throws(() => validateVersionDiff(changes, altered, "base", "head"), /only change the manifest version/);
-  const frozen = [...changes, { status: "A", path: "docs/archive/0.9/guide/index.md" }, { status: "A", path: "docs/archive/0.9/snapshot/sidebar.json" }];
-  validateVersionDiff(frozen, read, "base", "head");
-  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/archive/0.8/guide/index.md" }], read, "base", "head"), /only freeze the documentation for 0\.9/);
-  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/archive/0.9/guide/index.md" }], read, "base", "head"), /only add a frozen/);
-  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/src/index.md" }], read, "base", "head"), /Unexpected release PR file/);
+  // Promoting a new series moves the old latest into the archive and replaces docs/current.
+  const registryBefore = JSON.stringify({ latest: "0.8", next: "0.9", versions: ["0.8"] });
+  const registryAfter = JSON.stringify({ latest: "0.9", versions: ["0.9", "0.8"] });
+  const withRegistry = (/** @type {string} */ ref, /** @type {string} */ path) => path === "docs/.vitepress/versions.json" ? (ref === "base" ? registryBefore : registryAfter) : read(ref, path);
+  const promoted = [...changes, { status: "M", path: "docs/.vitepress/versions.json" }, { status: "A", path: "docs/archive/0.8/index.md" }, { status: "D", path: "docs/current/old.md" }, { status: "A", path: "docs/current/index.md" }];
+  validateVersionDiff(promoted, withRegistry, "base", "head");
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/archive/0.7/index.md" }], withRegistry, "base", "head"), /only archive the documentation for 0\.8/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/archive/0.8/index.md" }], withRegistry, "base", "head"), /only add a frozen/);
+  assert.throws(() => validateVersionDiff([...changes, { status: "A", path: "docs/src/index.md" }], withRegistry, "base", "head"), /Unexpected release PR file/);
+  const wrongLatest = (/** @type {string} */ ref, /** @type {string} */ path) => ref === "head" && path === "docs/.vitepress/versions.json" ? JSON.stringify({ latest: "0.5", versions: ["0.5"] }) : withRegistry(ref, path);
+  assert.throws(() => validateVersionDiff([...changes, { status: "M", path: "docs/.vitepress/versions.json" }], wrongLatest, "base", "head"), /latest release must be 0\.9/);
 });
 
 test("release policy permits exact generated eval updates and rejects unrelated edits", () => {

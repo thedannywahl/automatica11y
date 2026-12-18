@@ -13,8 +13,12 @@ import { makeIo, makeTree, reportPath } from "./helpers/fixtures.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "site");
-// docs/src is served as `current`: its own version until something is archived, then "next".
-const { latest, current, archived } = docsVersions();
+// docs/src is served as `current`: "next" while a preview exists. Without one, nothing is built from it, and the
+// latest release (frozen from the same pages) stands in for it.
+const { latest, working, archived } = docsVersions();
+const current = working ?? latest;
+/** The other versions the site serves. */
+const others = [latest, ...archived].filter((key) => key !== current);
 const prefix = `/${current}`;
 const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
 /** @param {string} route */
@@ -93,7 +97,7 @@ test("all documentation sources build at clean VitePress routes", () => {
     .sort();
   assert.deepEqual(pageList.filter((page) => page.source.startsWith("docs/src/")).map((page) => page.source).sort(), sources);
   const built = listFiles(out).filter((name) => name.endsWith(".html"));
-  const inArchive = (/** @type {string} */ name) => archived.some((key) => name.startsWith(`${key}/`));
+  const inArchive = (/** @type {string} */ name) => others.some((key) => name.startsWith(`${key}/`));
   assert.deepEqual(
     built.filter((name) => name.startsWith(`${current}/`)).sort(),
     [...pageList.map((page) => `${current}/${page.out}`), `${current}/404.html`].sort(),
@@ -102,7 +106,7 @@ test("all documentation sources build at clean VitePress routes", () => {
   // A page's address without a version, and an old address, redirect to the latest version.
   const unversioned = built.filter((name) => !name.startsWith(`${current}/`) && !inArchive(name) && !["404.html", "index.html"].includes(name));
   for (const name of unversioned) assert.match(readFileSync(join(out, name), "utf8"), /http-equiv="refresh"/, `${name} redirects`);
-  if (!archived.length) {
+  if (current === latest) {
     assert.deepEqual(unversioned.sort(), [...pageList.filter((page) => page.out !== "index.html").map((page) => page.out), ...Object.keys(redirects).map((route) => outFile(route))].sort());
   }
   assert.ok(readdirSync(out).includes(".nojekyll"));
@@ -183,7 +187,7 @@ test("internal links resolve to built clean routes and existing sections", () =>
         assert.ok(existsSync(join(out, route.slice(1))), `${href} is a built asset`);
         continue;
       }
-      if (archived.some((key) => route === `/${key}` || route.startsWith(`/${key}/`))) {
+      if (others.some((key) => route === `/${key}` || route.startsWith(`/${key}/`))) {
         assert.ok(existsSync(join(out, outFile(route))), `${page.route} links to the other version's page ${route}`);
         continue;
       }
@@ -198,7 +202,7 @@ test("old page URLs redirect to built routes and keep the visitor's anchor", () 
   for (const [from, to] of Object.entries(redirects)) {
     assert.ok(html[outFile(to)], `${from} redirects to built route ${to}`);
     // Until the working copy is the latest version, an old address is a page of the archived latest version.
-    if (archived.length) continue;
+    if (current !== latest) continue;
     const text = readFileSync(join(out, outFile(from)), "utf8");
     assert.ok(text.includes(`<meta http-equiv="refresh" content="0; url=${prefix}${to}">`), `${from} refreshes to ${prefix}${to}`);
     assert.ok(text.includes(`<link rel="canonical" href="https://automatica11y.dev${prefix}${to}">`), `${from} names its canonical page`);
@@ -297,7 +301,7 @@ test("README preview and public domain remain correct", () => {
   // llms.txt documents the latest release only: the newest archive once one exists, else the working copy.
   const latestRoutes = latest === current
     ? pageList.slice(1).map((page) => page.route)
-    : listFiles(join(root, "docs/archive", latest)).filter((name) => name.endsWith(".md") && !["index.md", "404.md"].includes(name) && !name.startsWith("snapshot/")).map((name) => `/${name.replace(/\.md$/, "")}`);
+    : listFiles(join(root, "docs/current")).filter((name) => name.endsWith(".md") && !["index.md", "404.md"].includes(name) && !name.startsWith("snapshot/")).map((name) => `/${name.replace(/\.md$/, "")}`);
   for (const route of latestRoutes) assert.ok(llms.includes(`${route.replace(/\/$/, "")}.md`), `llms.txt lists ${route}`);
   if (latest !== current) assert.ok(!llms.includes("/reference/"), "llms.txt leaves out the unreleased pages");
   assert.ok(existsSync(join(out, "llms-full.txt")));

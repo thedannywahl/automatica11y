@@ -41,7 +41,14 @@ The reserved PR identity is the same repository, branch `changeset-release/main`
 
 ## Documentation versions
 
-`npm run changeset:version` ends with `node scripts/docs-freeze.js --release`. When the new version starts a series (`0.14` before 1.0, the major from 1.0 on) that has no `docs/archive/<series>` folder, it copies `docs/src` there with every `<<<` and `@include` written into the pages, and saves the sidebar beside them. Patch releases in a series that's already frozen change nothing. The version PR then adds that folder, and the policy check allows added files under `docs/archive/<new series>/` and nowhere else in `docs/archive`. After the merge, the newest archive is the latest documentation and `docs/src` is served as `/next/`. Freeze by hand with `npm run docs:freeze <series>` only for a repair, and never overwrite an existing archive.
+`docs/.vitepress/versions.json` lists the frozen series (`latest`, newest first) and an optional `next`. Don't edit it by hand. `docs/current/` is the latest release, `docs/archive/<series>/` holds older ones, and `docs/src/` is the working copy. Each frozen folder has its `<<<` and `@include` text written into its pages, and its own `snapshot/sidebar.json` and `snapshot/nav.json`.
+
+- **Preview:** `npm run docs:freeze -- --preview 0.14` records `next`, and `docs/src` is published at `/next/` with a Preview banner. Without a preview, nothing is published from `docs/src`, and `/next/` shows "Preview no longer available".
+- **Local development:** with a preview, `/next/` is the working copy. Without one, `npm run docs:dev` serves `docs/src` as the latest version, so docs-only edits to the current release can be previewed.
+- **New series:** `npm run changeset:version` ends with `node scripts/docs-freeze.js --release`. When the new version starts a series, the working copy becomes `docs/current/`, the previous latest moves to `docs/archive/`, the registry's `latest` moves forward, and the preview is over. It refuses when the preview names a different series.
+- **Patch:** while a preview is in progress, `docs/current/` stays as released, so fix it there directly. With no preview, a patch release refreshes `docs/current/` from `docs/src`. `npm run docs:freeze -- --snapshot` does the same by hand.
+- **Version PR:** the policy check accepts changes inside `docs/current/`, files added under `docs/archive/<previous latest>/`, and the registry only when its `latest` is the new series.
+- **llms.txt:** it documents the latest release only, and its icon is hidden on `/next/` and archived pages.
 
 ## Validation and diagnostics
 
