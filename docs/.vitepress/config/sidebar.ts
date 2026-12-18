@@ -127,3 +127,10 @@ export function frozenNavs(versions: string[]): Record<string, DefaultTheme.NavI
   }
   return frozen;
 }
+
+/** The sidebar an archived version was frozen with, flattened for the llms.txt table of contents. */
+export function frozenLlmsSidebar(key: string): DefaultTheme.SidebarItem[] {
+  const file = join(archiveRoot, key, "snapshot/sidebar.json");
+  const frozen = JSON.parse(readFileSync(file, "utf8")) as Record<string, DefaultTheme.SidebarItem[]>;
+  return Object.values(frozen).flat();
+}

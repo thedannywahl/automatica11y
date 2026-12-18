@@ -14,7 +14,7 @@ import { makeIo, makeTree, reportPath } from "./helpers/fixtures.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "site");
 // docs/src is served as `current`: its own version until something is archived, then "next".
-const { current, archived } = docsVersions();
+const { latest, current, archived } = docsVersions();
 const prefix = `/${current}`;
 const redirects = JSON.parse(readFileSync(join(root, "docs/.vitepress/redirects.json"), "utf8"));
 /** @param {string} route */
@@ -294,7 +294,12 @@ test("README preview and public domain remain correct", () => {
   assert.match(readFileSync(join(out, "404.html"), "utf8"), /<title>Page not found - automatica11y<\/title>/);
   const llms = readFileSync(join(out, "llms.txt"), "utf8");
   assert.match(llms, /^# .+/m);
-  for (const page of pageList.slice(1)) assert.ok(llms.includes(`${page.route.replace(/\/$/, "")}.md`));
+  // llms.txt documents the latest release only: the newest archive once one exists, else the working copy.
+  const latestRoutes = latest === current
+    ? pageList.slice(1).map((page) => page.route)
+    : listFiles(join(root, "docs/archive", latest)).filter((name) => name.endsWith(".md") && !["index.md", "404.md"].includes(name) && !name.startsWith("snapshot/")).map((name) => `/${name.replace(/\.md$/, "")}`);
+  for (const route of latestRoutes) assert.ok(llms.includes(`${route.replace(/\/$/, "")}.md`), `llms.txt lists ${route}`);
+  if (latest !== current) assert.ok(!llms.includes("/reference/"), "llms.txt leaves out the unreleased pages");
   assert.ok(existsSync(join(out, "llms-full.txt")));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   assert.equal(pkg.homepage, "https://automatica11y.dev");

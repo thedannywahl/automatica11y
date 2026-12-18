@@ -10,7 +10,7 @@ import llmstxt from "vitepress-plugin-llms";
 import redirects from "./redirects.json" with { type: "json" };
 import { docsVersions } from "./versions.js";
 import { banner } from "vitepress-plugin-banner";
-import { frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
+import { frozenLlmsSidebar, frozenNavs, frozenSidebars, llmsSidebar, sidebar } from "./config/sidebar.ts";
 
 const hostname = "https://automatica11y.dev";
 /** The switcher shows the version being read. Its name starts with that text, so a screen reader hears what's on screen. */
@@ -22,6 +22,10 @@ const description = "Test and compare the accessibility of web pages, Storybook 
 const repo = "https://github.com/thedannywahl/automatica11y";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const versions = docsVersions();
+// llms.txt documents the latest release only. The working copy is the latest until the first archive exists.
+const llmsSource = versions.next
+  ? { workDir: resolve(root, "docs/archive", versions.latest), sidebar: frozenLlmsSidebar(versions.latest) }
+  : { workDir: resolve(root, "docs/src"), sidebar: llmsSidebar };
 const referencesDir = resolve(root, "skills/automatica11y-runner/references");
 const skillFiles = [
   resolve(root, "skills/automatica11y-runner/SKILL.md"),
@@ -100,7 +104,7 @@ export default defineVersionedConfig({
     latest: versions.latest,
     // The plugin writes its own canonical link on archived pages. Latest pages get theirs from transformHead.
     canonical: true,
-    versionSwitcher: { text: "Version", includeCurrentVersion: true },
+    versionSwitcher: false,
   },
   title: "automatica11y",
   titleTemplate: false,
@@ -196,7 +200,7 @@ export default defineVersionedConfig({
     config: installAccessibleMarkdown,
   },
   vite: {
-    plugins: [banner(), docsContentPlugin, pantokenRootPlugin, llmstxt({ workDir: resolve(root, "docs/src"), sidebar: llmsSidebar })],
+    plugins: [banner(), docsContentPlugin, pantokenRootPlugin, llmstxt(llmsSource)],
     build: { cssTarget: "chrome130" },
   },
   buildEnd(siteConfig) {
@@ -244,17 +248,14 @@ export default defineVersionedConfig({
           label: "Preview",
           message: "You're viewing documentation for the next release.",
           color: "important",
-          link: { text: "View the current release.", href: `/${versions.latest}/` },
-          when: { prefixes: ["/next"] },
+          link: { text: "View the current release.", href: "/" },
         },
         {
           id: "archive",
           label: "Archived",
           message: "You're viewing documentation for an older release.",
           color: "warning",
-          link: { text: "View the current release.", href: `/${versions.latest}/` },
-          when: { prefixes: versions.archived.filter((key) => key !== versions.latest).map((key) => `/${key}`) },
-          enabled: versions.archived.length > 1,
+          link: { text: "View the current release.", href: "/" },
         },
       ],
     },

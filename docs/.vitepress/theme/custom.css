@@ -408,3 +408,8 @@ button:focus-visible,
   --vp-banner-text: var(--vp-c-text-1);
   --vp-banner-label: var(--vp-c-text-1);
 }
+
+/* llms.txt documents the latest release only, so its link is hidden on a preview or an archived version. */
+.Layout:has(.VPBanner > .content[data-banner-id="next"], .VPBanner > .content[data-banner-id="archive"]) .VPSocialLinks li:has(a[href$="/llms.txt"]) {
+  display: none;
+}
