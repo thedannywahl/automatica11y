@@ -70,6 +70,7 @@ export const referenceGroups: DefaultTheme.SidebarItem[] = open([
   ] },
   { text: "Specification", items: [
     { text: "plan.json schema", link: "/reference/specification/plan-format" },
+    { text: "Configuration schema", link: "/reference/specification/config-format" },
   ] },
   { text: "The tool", items: [
     { text: "GitHub Action inputs and outputs", link: "/reference/github-action" },

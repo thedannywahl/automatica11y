@@ -54,9 +54,11 @@ Enter prerelease mode in a reviewed PR with `npm run changeset -- pre enter next
 - **Version PR:** the policy check accepts changes inside `docs/current/`, files added under `docs/archive/<previous latest>/`, and a registry whose `latest` is the new series. A prerelease version PR may change only the registry's `next`, to its own series.
 - **llms.txt:** it documents the latest release only, and its icon is hidden on `/next/` and archived pages.
 
-## Plan schema
+## Plan and configuration schemas
 
-`docs/src/reference/specification/plan.schema.json` is the JSON Schema for `plan.json`, generated from the valibot schema in `src/schema.js` and committed. After a change to `PlanSchema`, run `npm run docs:schema` and commit the result. A test fails when the committed file differs from the code. A freeze copies the file with the rest of `docs/src`, and the page embeds it with `<<<`, so each documentation version keeps the schema its release shipped. The docs build publishes every version's copy at `/schemas/<series>/plan.schema.json`, the latest at `/schemas/plan.schema.json`, and the preview at `/schemas/next/plan.schema.json`. Each published copy gets an `$id` with its own address.
+`docs/src/reference/specification/plan.schema.json` and `config.schema.json` are the JSON Schemas for `plan.json` and `.automatica11y.yml`. The plan schema is generated from the valibot schema in `src/schema.js`. The configuration schema is written by hand in `scripts/config-json-schema.js`, because `src/commands/config.js` validates by hand, and a test holds it to the same answers as the loader. After a change to either, run `npm run docs:schema` and commit the result. A test fails when the committed files differ from the code. A freeze copies the files with the rest of `docs/src`, and the pages embed them with `<<<`, so each documentation version keeps the schemas its release shipped. The docs build publishes every version's copies at `/schemas/<series>/`, the latest at `/schemas/`, and the preview at `/schemas/next/`. Each published copy gets an `$id` with its own address, and a copy also goes beside that version's pages for the download link.
+
+The 0.12 and 0.13 documentation had no schemas. Both were added to their frozen folders by hand, as `specification.md` with `specification/*.schema.json`, because the plan and configuration loaders in those releases are the same files as today's. A future change to either format needs a new series, so the old schemas stay correct.
 
 ## API pages
 

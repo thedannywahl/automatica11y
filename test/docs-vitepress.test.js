@@ -39,6 +39,7 @@ const documented = [
   { source: "docs/src/guide/fixture-options.md", route: "/guide/fixture-options" },
   { source: "docs/src/guide/github-action.md", route: "/guide/github-action" },
   { source: "docs/src/reference/specification/plan-format.md", route: "/reference/specification/plan-format" },
+  { source: "docs/src/reference/specification/config-format.md", route: "/reference/specification/config-format" },
   { source: "docs/src/guide/reports.md", route: "/guide/reports" },
   { source: "docs/src/guide/concepts/how-it-works.md", route: "/guide/concepts/how-it-works" },
   { source: "docs/src/guide/concepts/results.md", route: "/guide/concepts/results" },

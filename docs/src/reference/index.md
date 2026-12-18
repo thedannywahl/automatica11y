@@ -22,7 +22,10 @@ Look up commands, options, checks, and agent steps. For tasks and explanations, 
 
 ## Specification
 
-- [plan.json schema](/reference/specification/plan-format) is the versioned JSON Schema for `plan.json`, with a download and the address each version is published at.
+- [plan.json schema](/reference/specification/plan-format) is the versioned JSON Schema for `plan.json`.
+- [Configuration schema](/reference/specification/config-format) is the versioned JSON Schema for `.automatica11y.yml`.
+
+Each page has a download and the address its schema is published at.
 
 ## The tool
 

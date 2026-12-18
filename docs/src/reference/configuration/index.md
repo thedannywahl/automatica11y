@@ -4,6 +4,8 @@ A configuration file holds the settings a CI run uses, so they live in the repos
 
 The tool reads `.automatica11y.yml` from the working directory. Pass `--config <file>` to use another file. An explicit file that doesn't exist is an error.
 
+A [JSON Schema](/reference/specification/config-format) describes the file, so an editor can complete and check it.
+
 ```bash
 automatica11y ci --config .automatica11y.yml
 ```
