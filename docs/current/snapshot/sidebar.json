@@ -45,6 +45,10 @@
           "link": "/reports"
         },
         {
+          "text": "JSON Schemas",
+          "link": "/specification"
+        },
+        {
           "text": "Writing fixtures",
           "link": "/writing-fixtures"
         },
